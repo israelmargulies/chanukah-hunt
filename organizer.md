@@ -19,11 +19,11 @@ holds a secret code that unlocks the next part of the story. The last code is wr
 | # | Hiding place (put this card here) | Code on the card |
 |---|---|---|
 | 1 | Where the family's shoes are kept (shoe rack / by the front door) — inside a shoe works well<br>וווּ מען לאָזט איבער די שיך — אפֿשר אין אַ שוך אַליין | **4 7** (Card 1) |
-| 2 | Bookcase of sforim — between two sforim<br>צווישן די ספֿאָרים אין ספֿאָרים־שאַנק | **2 5** (Card 2) |
+| 2 | Bookcase of sforim — between two sforim<br>צווישן די ספרים אין ספרים־שאַנק | **2 5** (Card 2) |
 | 3 | Under the dining-room table — taped to the underside<br>אונטער דעם עס־טיש — צוגעקלעפּט פֿון אונטן | **8 3** (Card 3) |
 | 4 | Main window — on the windowsill or behind the curtain<br>בײַם גרויסן פֿענצטער — אויפֿן פֿענצטער־ברעט אָדער הינטער דעם פֿאָרהאַנג | **9 1 6** (Card 4) |
 | 5 | Kitchen drawer where the spoons are kept<br>אין קיך, אין שופֿלאָד וווּ מען האַלט די לעפֿל | **3 7 2** (Card 5) |
-| 6 | Next to the (UNLIT) Shabbos candlesticks — never near a flame<br>נעבן די שאַבעס־לײַכטער — נאָר ווען זיי זענען נישט אָנגעצונדן | **5 4 8** (Card 6) |
+| 6 | Next to the (UNLIT) Shabbos candlesticks — never near a flame<br>נעבן די שבת־לײַכטער — נאָר ווען זיי זענען נישט אָנגעצונדן | **5 4 8** (Card 6) |
 | 7 | Under a cushion of the living-room sofa<br>אונטער אַ קישן פֿון דער סאָפֿע אין סאַלאָן | **1 6 0** (Card 7) |
 | 8 | THE JUG: hide a small jar/jug with a 'seal' label in the pantry (food cupboard). Put the prize inside.<br>דאָס קריגעלע מיטן זיגל — אין דער שפּײַזקאַמער (שאַפֿע מיט עסנוואַרג) | **7 2 9** (Seal label on the jug) |
 
@@ -43,11 +43,9 @@ Stage 1: `47`  Stage 2: `25`  Stage 3: `83`  Stage 4: `916`  Stage 5: `372`  Sta
 Everything lives in `tools/content.py`. Edit it on GitHub and save: the "Generate Yiddish audio" workflow re-records
 the narration and rebuilds the call files automatically (about 5–10 minutes). Re-print the cards afterwards.
 
-## Record the narration (needed once, about 20 minutes)
-There is no reliable Yiddish computer voice, so the story is told in a real voice: yours (or a grandparent's or a
-friend's). Open **RECORDING-SCRIPT.md** and record each line with your phone's voice recorder. Name each file
-exactly as shown (e.g. `s1_story.m4a`). Any format works (m4a, mp3, wav, ogg).
-Then on GitHub open the **recordings** folder, choose **Add file → Upload files**, drop the files and commit.
-The workflow trims silence, evens out the volume, puts music under the story lines and the victory, and publishes
-everything in about 2 minutes. You can upload a few lines at a time. Lines that aren't recorded yet are skipped,
-so the game still runs with music and dings.
+## The voice
+The story is told by a Yiddish computer voice (BlueV3, open source) that reads with a Chassidish pronunciation.
+To use a real voice for any line (yours, a zeidy's, a friend's), record it from **RECORDING-SCRIPT.md** with your
+phone, name the file exactly as shown (e.g. `s1_story.m4a`, any format) and upload it to the **recordings** folder on
+GitHub (Add file, then Upload files). A recording always replaces the computer voice for that line. The workflow
+trims it, evens out the volume, adds the music and publishes in about 2 minutes.

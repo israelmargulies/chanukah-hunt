@@ -1,0 +1,53 @@
+#!/usr/bin/env python3
+"""Generate the Yiddish narration with BlueV3 (MIT, notmax123/BlueV3-onnx) into recordings/tts/.
+
+Run locally (not in Actions):
+  python tools/tts_bluev3.py --bundle /path/to/BlueV3-onnx --voice david [--only s1_story,intro]
+A human recording in recordings/<line>.<ext> always wins over recordings/tts/<line>.mp3.
+"""
+import os, sys, argparse, subprocess, unicodedata
+import numpy as np
+import soundfile as sf
+
+sys.path.insert(0, os.path.dirname(__file__))
+from content import LINES
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+OUT = os.path.join(ROOT, "recordings", "tts")
+
+
+def plain(s):
+    """Chassidish plain spelling for the G2P: no vowel points, no ligatures, no maqaf."""
+    for k, v in {"ײ": "יי", "װ": "וו", "ױ": "וי", "־": " "}.items():
+        s = s.replace(k, v)
+    return "".join(c for c in unicodedata.normalize("NFD", s) if not unicodedata.combining(c))
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--bundle", required=True)
+    ap.add_argument("--voice", default="david")
+    ap.add_argument("--speed", type=float, default=0.92)
+    ap.add_argument("--only", default="")
+    a = ap.parse_args()
+    from blue_onnx import BlueTTS
+    b = a.bundle
+    tts = BlueTTS(onnx_dir=os.path.join(b, "onnx"), style_json=os.path.join(b, "voices", a.voice + ".json"),
+                  config_path=os.path.join(b, "onnx", "tts.json"), precision="fp32")
+    os.makedirs(OUT, exist_ok=True)
+    names = [n for n in LINES if not a.only or n in a.only.split(",")]
+    for name in names:
+        text = plain(LINES[name])
+        audio, sr = tts.synthesize(text, lang="yi", speed=a.speed)
+        audio = np.concatenate([audio[: max(0, len(audio) - int(0.02 * sr))], np.zeros(int(0.1 * sr), np.float32)])
+        wav = os.path.join(OUT, name + ".wav")
+        sf.write(wav, audio, sr)
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", wav, "-ac", "1", "-b:a", "96k",
+                        os.path.join(OUT, name + ".mp3")], check=True)
+        os.remove(wav)
+        rms = float(np.sqrt(np.mean(audio ** 2)))
+        print(f"{name:14} {len(audio) / sr:5.1f}s rms={rms:.3f} peak={np.max(np.abs(audio)):.2f}", flush=True)
+
+
+if __name__ == "__main__":
+    main()

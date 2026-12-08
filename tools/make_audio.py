@@ -189,8 +189,8 @@ def load_recording(path):
     """Decode any phone recording, trim leading/trailing silence, return float mono at SR."""
     wav = os.path.join(WORK, "rec.wav")
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", path, "-ac", "1", "-ar", str(SR),
-                    "-af", "highpass=f=80,silenceremove=start_periods=1:start_threshold=-45dB:"
-                           "stop_periods=-1:stop_duration=0.6:stop_threshold=-45dB,loudnorm=I=-18:TP=-2",
+                    "-af", "highpass=f=70,silenceremove=start_periods=1:start_threshold=-45dB,areverse,"
+                           "silenceremove=start_periods=1:start_threshold=-45dB,areverse,loudnorm=I=-18:TP=-2",
                     wav], check=True)
     sr, x = wavfile.read(wav)
     return x.astype(np.float64) / 32768.0
@@ -199,7 +199,11 @@ def load_recording(path):
 def voice():
     """Turn natural recordings in recordings/<line>.<ext> into mixed game audio."""
     os.makedirs(REC, exist_ok=True)
-    have = {os.path.splitext(f)[0]: os.path.join(REC, f) for f in os.listdir(REC) if f.lower().endswith(EXTS)}
+    have = {}
+    tts_dir = os.path.join(REC, "tts")
+    for d in (tts_dir, REC):   # human recordings in recordings/ override the computer voice in recordings/tts/
+        if os.path.isdir(d):
+            have.update({os.path.splitext(f)[0]: os.path.join(d, f) for f in os.listdir(d) if f.lower().endswith(EXTS)})
     missing = []
     for name in LINES:
         src = have.get(name) or (have.get("victory_music_voice") if name == "victory" else None)

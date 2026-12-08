@@ -5,7 +5,7 @@ Menorah in the Beis Hamikdash. Runs on Plivo with static XML on GitHub Pages —
 
 * Call: **+1 (514) 900-4850** · Answer URL: `https://israelmargulies.github.io/chanukah-hunt/start.xml` (GET)
 * Parents: read **organizer.md** and print **cards.html**.
-* Narration: record the lines in **RECORDING-SCRIPT.md** and upload them to `recordings/`. The workflow mixes and publishes them.
+* Narration: Yiddish computer voice in `recordings/tts/` (BlueV3). To replace a line, upload a recording with the same name to `recordings/`; it takes priority.
 * Edit content in `tools/content.py`; the workflow rebuilds XML and docs.
 
 ## How the keypad logic works (static, no backend)
@@ -18,4 +18,4 @@ element: a hint plus a `<Redirect>` to the next waiting loop. Multi-digit codes 
 
 ## Files
 `start.xml` → `sN.xml` (story) → `sN-w1..8.xml` (search + hints) → `sN-d2..dN.xml` (code digits) → … → `win.xml`.
-Audio: `audio/*.mp3` (16 kHz mono). The music and sound effects are original, made by code. Narration is natural recordings from `recordings/`. No verified Yiddish TTS was available (Meta MMS has no Yiddish voice).
+Audio: `audio/*.mp3` (16 kHz mono). The music and sound effects are original, made by code. Narration: BlueV3 (huggingface.co/notmax123/BlueV3-onnx, MIT; audio decoder OpenRAIL-M; voice 'david' from LibriTTS-R speaker 708, CC BY 4.0), Yiddish front end with Chassidish pronunciation, made with `tools/tts_bluev3.py`.
