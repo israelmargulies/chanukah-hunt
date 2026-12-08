@@ -1,8 +1,48 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Automated live test caller: presses the keypad codes into the game. Used only for testing. -->
 <Response>
-<Wait length="2"/>
-<DTMF async="false">WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW4WWW7WWWWWWWWWWWWWWWWWWWWWWWWWWWW2WWW5WWWWWWWWWWWWWWWWWWWWWWWWWWWW8WWW3WWWWWWWWWWWWWWWWWWWWWWWWWW9WWW1WWW6WWWWWWWWWWWWWWWWWWWWWWWWWW3WWW7WWW2WWWWWWWWWWWWWWWWWWWWWWWWW5WWW4WWW8WWWWWWWWWWWWWWWWWWWWWWWWW1WWW6WWW0WWWWWWWWWWWWWWWWWWWWWWWWWWWWWW7WWW2WWW8</DTMF>
+<Wait length="89"/>
+<DTMF async="false">4</DTMF>
+<Wait length="4"/>
+<DTMF async="false">7</DTMF>
+<Wait length="32"/>
+<DTMF async="false">2</DTMF>
+<Wait length="4"/>
+<DTMF async="false">5</DTMF>
+<Wait length="33"/>
+<DTMF async="false">8</DTMF>
+<Wait length="4"/>
+<DTMF async="false">3</DTMF>
+<Wait length="30"/>
+<DTMF async="false">9</DTMF>
+<Wait length="4"/>
+<DTMF async="false">1</DTMF>
+<Wait length="4"/>
+<DTMF async="false">6</DTMF>
+<Wait length="30"/>
+<DTMF async="false">3</DTMF>
+<Wait length="4"/>
+<DTMF async="false">7</DTMF>
+<Wait length="4"/>
+<DTMF async="false">2</DTMF>
+<Wait length="30"/>
+<DTMF async="false">5</DTMF>
+<Wait length="4"/>
+<DTMF async="false">4</DTMF>
+<Wait length="4"/>
+<DTMF async="false">8</DTMF>
+<Wait length="29"/>
+<DTMF async="false">1</DTMF>
+<Wait length="4"/>
+<DTMF async="false">6</DTMF>
+<Wait length="4"/>
+<DTMF async="false">0</DTMF>
+<Wait length="35"/>
+<DTMF async="false">7</DTMF>
+<Wait length="4"/>
+<DTMF async="false">2</DTMF>
+<Wait length="4"/>
+<DTMF async="false">8</DTMF>
 <Wait length="90"/>
 <Hangup/>
 </Response>

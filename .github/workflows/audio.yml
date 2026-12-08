@@ -35,7 +35,7 @@ jobs:
           git add audio *.xml organizer.md cards.html RECORDING-SCRIPT.md
           git diff --cached --quiet && exit 0
           git commit -m "Mix Yiddish recordings and rebuild call files [audio-bot]"
-          git push
+          git pull --rebase origin main && git push
       - name: Ask Pages to rebuild
         continue-on-error: true
         run: |
