@@ -218,7 +218,6 @@ def voice():
         if name.endswith("_story") or name == "intro":
             v = np.concatenate([np.zeros(int(1.0 * SR)), v, np.zeros(int(1.0 * SR))])
             v = v + fit(story_bed(len(v) / SR), len(v)) * 0.5
-            v = np.concatenate([v, bell(81, 0.9, .45)])   # the "ding": kids may now enter the code
         elif name == "victory":
             name = "victory_music_voice"
             body = np.concatenate([np.zeros(int(.3 * SR)), v, np.zeros(int(1.5 * SR))])

@@ -64,7 +64,7 @@ cards = []
 for i, st in enumerate(STAGES, 1):
     big = " ".join(st["code"])
     if i < 8:
-        cards.append(f"""<div class="card"><div class="t">סוד־צעטעלע {i}</div><div class="m">🕎</div>
+        cards.append(f"""<div class="card"><div class="t">סוד־צעטל {i}</div><div class="m">🕎</div>
 <div class="code">{big}</div><div class="s">דריקט דעם קאָד, איין ציפֿער נאָך דעם אַנדערן, נאָך יעדן קלינגל</div></div>""")
     else:
         cards.append(f"""<div class="card seal"><div class="t">זיגל פֿונעם קויען גאָדל</div><div class="m">🫙</div>

@@ -33,11 +33,14 @@ def patch_g2p(bundle):
     orig = yiddish_labels.text_to_ipa
     pairs = [(orig(src), ipa) for src, ipa in IPA_FIXES.items()]
 
+    import re as _re
+
     def fixed(text):
         out = orig(text)
         for src_ipa, ipa in pairs:
             out = out.replace(src_ipa, ipa)
-        return out
+        # "code": the G2P says "kad"; say "kod" (whole word only)
+        return _re.sub(r"(?<![^\s])kˈ?ad(?![^\s.,!?])", "kˈɔd", out)
     yiddish_labels.text_to_ipa = fixed
     return orig, pairs
 

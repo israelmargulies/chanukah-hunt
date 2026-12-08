@@ -57,8 +57,9 @@ def build():
     n = len(STAGES)
     files["start"] = doc(
         play("sfx_opening"),
+        getdigits("*", "resume", [play("resume_offer")], timeout=3),   # callers resuming press * right away
         play("intro"),
-        getdigits("*", "resume", [play("resume_offer")], timeout=4),
+        play("howto"),
         redirect("s1"),
     )
     # Resume menu: one yes/no question per stage
@@ -75,12 +76,16 @@ def build():
         first_action = f"s{i}-d2" if len(code) > 1 else nxt_stage
         files[f"s{i}"] = doc(
             *([play("sfx_correct")] if i > 1 else []),
+            play(f"stage_{i}"),
             play(f"s{i}_story"),
+            play("go_search_final" if i == n else "go_search"),
+            play("sfx_ding"),
             redirect(f"s{i}-w1"),
         )
         for k in range(1, WAIT_LOOPS + 1):
             inner = ([play("remind")] if k > 1 else []) + [play("hunt_music")]
-            fallback = ([play(f"s{i}_hint1" if k % 2 else f"s{i}_hint2"), redirect(f"s{i}-w{k + 1}")]
+            hint = "hint_page2" if (k % 3 == 0 and i < n) else (f"s{i}_hint1" if k % 2 else f"s{i}_hint2")
+            fallback = ([play(hint), redirect(f"s{i}-w{k + 1}")]
                         if k < WAIT_LOOPS else [play("giveup"), "<Hangup/>"])
             files[f"s{i}-w{k}"] = doc(getdigits(code[0], first_action, inner), *fallback)
         for j in range(2, len(code) + 1):

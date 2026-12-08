@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Response>
 <Play>https://israelmargulies.github.io/chanukah-hunt/audio/sfx_correct.mp3</Play>
+<Play>https://israelmargulies.github.io/chanukah-hunt/audio/stage_6.mp3</Play>
 <Play>https://israelmargulies.github.io/chanukah-hunt/audio/s6_story.mp3</Play>
+<Play>https://israelmargulies.github.io/chanukah-hunt/audio/go_search.mp3</Play>
+<Play>https://israelmargulies.github.io/chanukah-hunt/audio/sfx_ding.mp3</Play>
 <Redirect method="GET">https://israelmargulies.github.io/chanukah-hunt/s6-w1.xml</Redirect>
 </Response>
