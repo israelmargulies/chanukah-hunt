@@ -126,3 +126,39 @@ if __name__ == "__main__":
     song = render()
     print("melody notes:", len(melody_notes()), "duration s:", round(len(song) / SR, 1))
     to_mp3("song_oy_chanukah", song)
+
+
+def render_slow(beats_limit, bpm=80):
+    """Soft, slow music-box version of the opening of the melody, for the waiting loops."""
+    q = 60.0 / bpm
+    mel, acc = [], 0.0
+    for midi, l in melody_notes():
+        if acc >= beats_limit:
+            break
+        mel.append((midi, l))
+        acc += l
+    total = acc * q + 3.0
+    out = np.zeros(int(total * SR))
+
+    def put(clip, at):
+        nonlocal out
+        i = int(at * SR)
+        if i + len(clip) > len(out):
+            out = np.concatenate([out, np.zeros(i + len(clip) - len(out))])
+        out[i:i + len(clip)] += clip
+
+    pos = 0.0
+    for midi, l in mel:
+        if midi is not None:
+            put(bell(midi + 12, max(1.2, l * q * 1.6), 0.32), pos)
+        pos += l * q
+    beat, used = 0.5 * q, 0.5
+    for ch, b in HEAD + REP:
+        if used >= acc:
+            break
+        for nn in CHORD_NOTES[ch]:
+            put(pluck(nn, min(b, acc - used) * q * 1.1, 0.07), beat)
+        put(pluck(CHORD_NOTES[ch][0] - 12, b * q, 0.12), beat)
+        beat += b * q
+        used += b
+    return out * env(len(out), .3, 1.5)

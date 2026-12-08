@@ -152,8 +152,9 @@ def sfx():
     for k in range(10):
         f = place(f, bell(84 + (k % 5) * 2, 1.0, .12), 2.05 + k * .08)
     out["sfx_fanfare"] = f
-    out["hunt_music"] = hunt_music(30)
-    out["wait_music"] = hunt_music(14) * 0.6   # soft bed while waiting for the next code digit
+    from make_song import render_slow        # slow "Chanukah, oy Chanukah" while the children search
+    out["hunt_music"] = render_slow(48.5)     # the verse up to "...esn on a shir"
+    out["wait_music"] = render_slow(16.5)     # first phrase, while waiting for the next code digit
     return out
 
 
