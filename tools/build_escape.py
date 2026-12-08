@@ -486,7 +486,7 @@ SECOND_PLACES = [
 ]
 
 KIDS, ADULTS = [0, 1, 5], [2, 3, 4]
-TOTAL = 20
+TOTAL = 21
 
 # per stage: (kid title, kid instruction, kid puzzle fn) , (adult title, adult instruction, adult puzzle fn)
 def plan(rnd):
@@ -608,7 +608,7 @@ def build(names):
 <div style="font-size:12.6pt">א טעלעפאן מיט ספיקער · א דרוקער · א שער · א קליין קריגל אדער סלוי · א מתנה אינעווייניג (שאקאלאד געלט, דריידלעך) · בלייערס</div>
 <h3 style="font-size:16pt;margin:7px 0 3px">גרייטן (בערך 20 מינוט)</h3><ol class="rules" style="font-size:12.6pt">
 <li style="font-size:12.6pt">דרוקט אויס דאס גאנצע בוך, שווארץ־ווייס.</li>
-<li style="font-size:12.6pt">נעמט ארויס בלעטער 19 און 20 (פאר אייך). די קינדער באקומען בלעטער 1 און 2. בלאט 18 (תעודה) גיט מען ביים סוף.</li>
+<li style="font-size:12.6pt">נעמט ארויס בלעטער 19, 20 און 21 (פאר אייך). די קינדער באקומען בלעטער 1 און 2. בלאט 18 (תעודה) גיט מען ביים סוף.</li>
 <li style="font-size:12.6pt">יעדער שטאפל האט צוויי בלעטער: <b>בלאט א</b> (פאר א קינד) און <b>בלאט ב</b> (פאר א גרויסן). באהאלט זיי לויט דער טאבעלע אויף בלאט 20.</li>
 <li style="font-size:12.6pt">לייגט בלאט 17 צוזאמען מיט'ן קריגל אין דער שפייזקאמער, מיט דער מתנה אינעווייניג.</li>
 <li style="font-size:12.6pt">פרובירט אליין איינמאל אנרופן, צו הערן ווי עס קלינגט.</li></ol>
@@ -637,7 +637,7 @@ def build(names):
 6: די מנורה'ס ליניע פירט צו 5 · את־בש: פיר אכט<br>
 7: דער קריגל שטייט אויפ'ן ערשטן ארט · אל־בם: זעקס נול<br>
 8: זיבן, צוויי, ניין</div>""", tag="בלויז פאר עלטערן")
-    assert len(P) == TOTAL, len(P)
+    assert len(P) == TOTAL - 1, len(P)   # page 21 (hiding checklist) is appended separately
     return P
 
 
