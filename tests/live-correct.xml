@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Automated live test caller: presses the keypad codes into the game. Used only for testing. -->
+<Response>
+<Wait length="13"/>
+<DTMF async="false">4WWW7WWW2WWW5WWW8WWW3WWW9WWW1WWW6WWW3WWW7WWW2WWW5WWW4WWW8WWW1WWW6WWW0WWW7WWW2WWW9</DTMF>
+<Wait length="60"/>
+<Hangup/>
+</Response>
