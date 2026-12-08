@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Response>
+<GetDigits action="https://israelmargulies.github.io/chanukah-hunt/stage-2.xml" method="GET" numDigits="1" validDigits="4" retries="3" timeout="15" redirect="true">
+<Speak>Chanukah challenge 1. Look where the shoes are kept. Find the secret number and enter it now.</Speak>
+</GetDigits>
+<Speak>Please call again to retry.</Speak>
+</Response>
