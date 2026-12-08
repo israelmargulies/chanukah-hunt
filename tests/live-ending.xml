@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Live test: resume to stage 8, enter the code, record the ending. Testing only. -->
+<Response>
+<Record recordSession="true" maxLength="600" fileFormat="mp3" action="https://israelmargulies.github.io/chanukah-hunt/tests/noop.xml" method="GET" redirect="false"/>
+<Wait length="45"/>
+<DTMF async="false">*</DTMF>
+<Wait length="41"/>
+<DTMF async="false">1</DTMF>
+<Wait length="29"/>
+<DTMF async="false">7</DTMF>
+<Wait length="5"/>
+<DTMF async="false">2</DTMF>
+<Wait length="5"/>
+<DTMF async="false">9</DTMF>
+<Wait length="150"/>
+<Hangup/>
+</Response>
