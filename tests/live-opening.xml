@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Live test: record the opening. Testing only. -->
+<Response>
+<Record recordSession="true" maxLength="300" fileFormat="mp3" action="https://israelmargulies.github.io/chanukah-hunt/tests/noop.xml" method="GET" redirect="false"/>
+<Wait length="170"/>
+<Hangup/>
+</Response>
