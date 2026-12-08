@@ -49,7 +49,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--bundle", required=True)
     ap.add_argument("--voice", default="david")
-    ap.add_argument("--speed", type=float, default=0.92)
+    ap.add_argument("--speed", type=float, default=0.86)
+    ap.add_argument("--pause", type=float, default=0.15, help="seconds of silence between sentences")
     ap.add_argument("--only", default="")
     a = ap.parse_args()
     from blue_onnx import BlueTTS
@@ -67,8 +68,16 @@ def main():
         for src, ipa in IPA_FIXES.items():   # make sure each fix really landed in this line's phonemes
             if src in text:
                 assert ipa in yiddish_fixed(text), (name, src)
-        audio, sr = tts.synthesize(text, lang="yi", speed=a.speed)
-        audio = np.concatenate([audio[: max(0, len(audio) - int(0.02 * sr))], np.zeros(int(0.1 * sr), np.float32)])
+        # sentence by sentence, slower, with a real pause after each one (easier for children to follow)
+        import re as _re
+        parts = [p for p in _re.split(r"(?<=[.?!:])\s+", text) if p.strip()]
+        chunks, sr = [], 44100
+        for part in parts:
+            au, sr = tts.synthesize(part, lang="yi", speed=a.speed)
+            au = au[: max(0, len(au) - int(0.02 * sr))]
+            gap = a.pause + (0.2 if part.rstrip()[-1:] in "?!" else 0.0)
+            chunks += [au, np.zeros(int(gap * sr), np.float32)]
+        audio = np.concatenate(chunks)
         wav = os.path.join(OUT, name + ".wav")
         sf.write(wav, audio, sr)
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", wav, "-ac", "1", "-b:a", "96k",
