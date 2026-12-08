@@ -149,15 +149,15 @@ h1,h2,h3{{font-family:Suez,Frank,serif;font-weight:400;margin:0}}
 .chip .box{{width:22px;height:22px;border:2px solid {NAVY};border-radius:6px;flex:none}}
 .line{{display:inline-block;min-width:2.4in;border-bottom:2px solid {NAVY};height:1.1em}}
 .leader{{display:flex;align-items:center;gap:12px;font-size:17pt;background:#e9f0ff;border-radius:14px;padding:10px 18px}}
-.cards{{display:grid;grid-template-columns:1fr 1fr;gap:16px}}
-.card{{background:#fff;border:2px solid {GOLD};border-radius:18px;padding:12px 14px;display:flex;gap:12px;align-items:center;min-height:1.95in}}
-.face{{width:1.15in;height:1.15in;border-radius:50%;border:3px dashed {BLUE};flex:none;display:flex;align-items:center;justify-content:center;font-size:9pt;color:#8aa;text-align:center}}
-.card h3{{font-size:17pt;color:{NAVY}}}
+.cards{{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}}
+.card{{min-width:0;background:#fff;border:2px solid {GOLD};border-radius:18px;padding:12px 14px;display:flex;gap:12px;align-items:center;min-height:1.95in}}
+.face{{width:1in;height:1in;border-radius:50%;border:3px dashed {BLUE};flex:none;display:flex;align-items:center;justify-content:center;font-size:9pt;color:#8aa;text-align:center}}
+.card>div{{min-width:0}} .card .line{{min-width:0;width:62%}} .card h3{{font-size:14.5pt;color:{NAVY}}}
 .card p{{margin:2px 0 8px;font-size:12.5pt;color:#444}}
 .num{{font-family:Secular;background:{NAVY};color:{GOLD};border-radius:50%;width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;font-size:14pt;margin-left:6px}}
 ol.rules{{margin:0;padding-right:0;list-style:none;counter-reset:r}}
-ol.rules li{{counter-increment:r;margin:0 0 9px;font-size:15pt;line-height:1.45;display:flex;gap:10px}}
-ol.rules li:before{{content:counter(r);font-family:Secular;background:{GOLD};color:{NAVY};border-radius:50%;min-width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center}}
+ol.rules li{{counter-increment:r;margin:0 0 9px;font-size:15pt;line-height:1.45;position:relative;padding-right:42px}}
+ol.rules li:before{{position:absolute;right:0;top:2px;content:counter(r);font-family:Secular;background:{GOLD};color:{NAVY};border-radius:50%;min-width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center}}
 .stamp{{position:absolute;left:.75in;bottom:.75in;width:1.45in;height:1.45in;border:4px dashed #c0392b;border-radius:50%;color:#c0392b;display:flex;align-items:center;justify-content:center;text-align:center;font-family:Suez;font-size:15pt;transform:rotate(-12deg);opacity:.85}}
 .foot{{position:absolute;bottom:.42in;right:0;left:0;text-align:center;font-family:Secular;font-size:11pt;color:#9a8a66}}
 .cert{{background:radial-gradient(circle at 50% 20%,#fffaf0,#fbeecb)}}
@@ -229,14 +229,14 @@ def build(names):
     # 12 certificate
     nl = "".join(f"<div>{html.escape(n) if n else ''}</div>" for n in names)
     P.append(page(f"""<div class="center" style="position:relative">{menorah(8, 330)}
-<div class="kicker" style="color:#8a5a00">כּבֿוד־בריוו</div>
+<div style="display:flex;justify-content:center;align-items:center;gap:18px">{jug(80)}<div class="kicker" style="color:#8a5a00;font-size:20pt">כּבֿוד־בריוו</div>{jug(80)}</div>
 <h1>העלדן פֿון חנוכה</h1>
 <p style="font-size:17pt;line-height:1.6;margin:10px 40px">דערמיט ווערט באַשטעטיקט, אַז די זעקס טאַפּפֿערע העלדן<br>האָבן געפֿונען <b>דאָס קריגעלע ריינעם אויל</b>, מיטן גאַנצן זיגל פֿונעם כּהן גדול,<br>און געהאָלפֿן אָנצינדן די מענורה אין בית המקדש!</p>
 <div class="names">{nl}</div>
 <div style="font-family:Suez;font-size:24pt;color:#c0392b;margin-top:6px">אַ פֿריילעכן חנוכה!</div>
 <div style="font-size:14pt;color:#555">חנוכה תשפ״ז</div>
 <div class="sig"><div>טאַטע</div><div>מאַמע</div></div>
-<div style="position:absolute;left:.1in;top:3.2in">{jug(110)}</div></div>""", "cert", foot="12"))
+</div>""", "cert", foot="12"))
     return P
 
 

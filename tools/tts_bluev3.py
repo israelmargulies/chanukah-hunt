@@ -23,6 +23,25 @@ def plain(s):
     return "".join(c for c in unicodedata.normalize("NFD", s) if not unicodedata.combining(c))
 
 
+# Words the Chassidish G2P can't say the way the family says them: plain spelling -> exact IPA
+IPA_FIXES = {"קויען גאדל": "kˈɔhən ɡˈɔdəl", "קויאנים": "kɔhˈanim"}   # Kohen Godel, Kohanim
+
+
+def patch_g2p(bundle):
+    sys.path.insert(0, os.path.join(bundle, "frontend", "yi"))
+    import yiddish_labels
+    orig = yiddish_labels.text_to_ipa
+    pairs = [(orig(src), ipa) for src, ipa in IPA_FIXES.items()]
+
+    def fixed(text):
+        out = orig(text)
+        for src_ipa, ipa in pairs:
+            out = out.replace(src_ipa, ipa)
+        return out
+    yiddish_labels.text_to_ipa = fixed
+    return orig, pairs
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--bundle", required=True)
@@ -32,12 +51,19 @@ def main():
     a = ap.parse_args()
     from blue_onnx import BlueTTS
     b = a.bundle
+    orig_g2p, pairs = patch_g2p(b)
+    import yiddish_labels
+    global yiddish_fixed
+    yiddish_fixed = yiddish_labels.text_to_ipa
     tts = BlueTTS(onnx_dir=os.path.join(b, "onnx"), style_json=os.path.join(b, "voices", a.voice + ".json"),
                   config_path=os.path.join(b, "onnx", "tts.json"), precision="fp32")
     os.makedirs(OUT, exist_ok=True)
     names = [n for n in LINES if not a.only or n in a.only.split(",")]
     for name in names:
         text = plain(LINES[name])
+        for src, ipa in IPA_FIXES.items():   # make sure each fix really landed in this line's phonemes
+            if src in text:
+                assert ipa in yiddish_fixed(text), (name, src)
         audio, sr = tts.synthesize(text, lang="yi", speed=a.speed)
         audio = np.concatenate([audio[: max(0, len(audio) - int(0.02 * sr))], np.zeros(int(0.1 * sr), np.float32)])
         wav = os.path.join(OUT, name + ".wav")
