@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Response>
+<GetDigits action="https://israelmargulies.github.io/chanukah-hunt/s3-d2.xml" method="GET" numDigits="1" validDigits="8" retries="1" timeout="10" finishOnKey="none" redirect="true" invalidDigitsSound="https://israelmargulies.github.io/chanukah-hunt/audio/sfx_invalid.mp3"><Play>https://israelmargulies.github.io/chanukah-hunt/audio/sfx_ding.mp3</Play></GetDigits>
+<Redirect method="GET">https://israelmargulies.github.io/chanukah-hunt/s3-w2.xml</Redirect>
+</Response>

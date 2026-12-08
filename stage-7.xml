@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<Response>
-<GetDigits action="https://israelmargulies.github.io/chanukah-hunt/stage-8.xml" method="GET" numDigits="1" validDigits="8" retries="3" timeout="15" redirect="true">
-<Speak>Chanukah challenge 7. Look near the pillows. Find the secret number and enter it now.</Speak>
-</GetDigits>
-<Speak>Please call again to retry.</Speak>
-</Response>

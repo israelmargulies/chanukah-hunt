@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<Response>
-<GetDigits action="https://israelmargulies.github.io/chanukah-hunt/win.xml" method="GET" numDigits="1" validDigits="3" retries="3" timeout="15" redirect="true">
-<Speak>Chanukah challenge 8. Find the hidden jug of oil. Find the secret number and enter it now.</Speak>
-</GetDigits>
-<Speak>Please call again to retry.</Speak>
-</Response>
