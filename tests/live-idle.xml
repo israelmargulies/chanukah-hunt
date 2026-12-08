@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Live test: silent caller, measures how long the game waits. Testing only. -->
+<Response>
+<Wait length="1100"/>
+<Hangup/>
+</Response>
