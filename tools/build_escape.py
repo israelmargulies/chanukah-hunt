@@ -14,7 +14,7 @@ from build_booklet import menorah, jug, flame, temple, chassidish, font_face, IN
 
 PHONE = "514-900-4850"
 CODES = [s["code"] for s in STAGES]
-PAIRS = [(0, 3), (1, 4), (2, 5)]            # stage 8 groups: players 1+4, 2+5, 3+6
+PAIRS = [(0, 2), (1, 3), (5, 4)]            # stage 8 groups: each kid with an adult (1+3, 2+4, 6+5)
 GROUP = ["א", "ב", "ג"]
 DIGIT_YI = {"0": "נול", "1": "איינס", "2": "צוויי", "3": "דריי", "4": "פיר", "5": "פינף",
             "6": "זעקס", "7": "זיבן", "8": "אכט", "9": "ניין"}
@@ -181,7 +181,7 @@ def p_maze(code, rnd, W=10, H=12):
     sx, gx = start[0] * cs, goal[0] * cs
     body = (f'<path d="{" ".join(lines)}" stroke="{INK}" stroke-width="3" stroke-linecap="square" fill="none"/>'
             f'<rect x="{sx+3}" y="-4" width="{cs-6}" height="8" fill="#fff"/><rect x="{gx+3}" y="{H*cs-4}" width="{cs-6}" height="8" fill="#fff"/>{txt}')
-    return (f'<div class="center" style="direction:ltr"><svg viewBox="-60 -70 {W*cs+120} {H*cs+150}" width="5.3in" xmlns="http://www.w3.org/2000/svg">{body}'
+    return (f'<div class="center" style="direction:ltr"><svg viewBox="-60 -70 {W*cs+120} {H*cs+150}" width="5.0in" xmlns="http://www.w3.org/2000/svg">{body}'
             f'<g transform="translate({sx-4},-68) scale(0.9)">{temple_door()}</g>'
             f'<g transform="translate({gx-8},{H*cs+6}) scale(0.38)">{jug_raw()}</g></svg></div>')
 
@@ -197,30 +197,35 @@ def jug_raw():
 
 
 def p_picture_math(code):
-    """menorah+menorah=2a ; menorah-dreidel=a-b ; jug+jug+jug=3c  ->  a b c."""
+    """Adult level: chained equations.  m+m+d = 2a+b ; m-d = a-b ; j*d+m = c*b+a  ->  a b c (b must be >0)."""
     a, b, c = (int(x) for x in code)
-    assert a - b >= 0
+    assert a - b >= 0 and b > 0
 
     def row(left, res):
         return f'<div class="eq">{left}<span class="op">=</span><span class="res">{res}</span></div>'
-    m, d, j = mini_menorah(70), dreidel(70), jug_i(70)
-    plus, minus = '<span class="op">+</span>', '<span class="op">−</span>'
-    rows = (row(m + plus + m, 2 * a) + row(m + minus + d, a - b) + row(j + plus + j + plus + j, 3 * c))
-    assert 2 * a // 2 == a and a - (a - b) == b and 3 * c // 3 == c
+    m, d, j = mini_menorah(66), dreidel(66), jug_i(66)
+    plus, minus, times = '<span class="op">+</span>', '<span class="op">−</span>', '<span class="op">×</span>'
+    r1, r2, r3 = 2 * a + b, a - b, c * b + a
+    # check the equations really determine a, b, c uniquely over digits 0-9
+    sols = [(x, y, z) for x in range(10) for y in range(10) for z in range(10) if 2*x+y == r1 and x-y == r2 and z*y+x == r3]
+    assert sols == [(a, b, c)], sols
+    rows = row(m + plus + m + plus + d, r1) + row(m + minus + d, r2) + row(j + times + d + plus + m, r3)
     ans = f'''<div class="ansrow"><div>{mini_menorah(54)}<span class="eqbox"></span></div>
 <div>{dreidel(54)}<span class="eqbox"></span></div><div>{jug_i(54)}<span class="eqbox"></span></div></div>'''
-    return f'<div dir="ltr">{rows}</div><p class="center small">דער קאוד איז: מנורה, דריידל, קריגל (אין דעם סדר)</p>{ans}'
+    return f'<div dir="ltr">{rows}</div><p class="center small">(× מיינט מאל.) דער קאוד איז: מנורה, דריידל, קריגל, אין דעם סדר</p>{ans}'
 
 
 def p_gematria(code):
-    """First letter of each picture's Yiddish name, then gematria: גאפל=ג=3, זייגער=ז=7, בוך=ב=2."""
-    pics = {"3": (fork, "גאפל"), "7": (clock, "זייגער"), "2": (bookbig, "בוך")}
-    assert all(GEMATRIA[int(d) - 1] == pics[d][1][0] for d in code)
-    cards = "".join(f'<div class="pic"><div class="ord">{["ערשטער", "צווייטער", "דריטער"][k]}</div>{pics[d][0](110)}'
-                    f'<div class="blank">ערשטער אות: <span class="eqbox"></span></div><div class="blank">ציפער: <span class="eqbox"></span></div></div>'
-                    for k, d in enumerate(code))
+    """Adult level: Chanukah trivia -> first letter of the answer -> gematria."""
+    bank = {"3": ("וועלכער אות אויפ'ן דריידל מיינט אז מען נעמט אלעס?", "ג"),
+            "7": ("ווי רופט מען דעם לעצטן (אכטן) טאג חנוכה? (צוויי ווערטער)", "ז"),
+            "2": ("אין וועלכן הייליגן ארט איז געשען דער נס פון אויל? (צוויי ווערטער)", "ב")}
+    assert all(GEMATRIA[int(d) - 1] == bank[d][1] for d in code)
+    rows = "".join(f'<div class="q"><span class="g">{["ערשטער", "צווייטער", "דריטער"][k]}</span><span style="flex:1">{bank[d][0]}</span>'
+                   f'<span class="small">ערשטער אות:</span><span class="eqbox"></span><span class="small">ציפער:</span><span class="eqbox"></span></div>'
+                   for k, d in enumerate(code))
     table = "".join(f"<td><b>{GEMATRIA[i]}</b><br>{i+1}</td>" for i in range(9))
-    return f'<div class="pics">{cards}</div><table class="gem"><tr>{table}</tr></table>'
+    return f'{rows}<table class="gem"><tr>{table}</tr></table>'
 
 
 def p_candles(code):
@@ -352,7 +357,8 @@ def build(names):
 
     # 1 cover + names
     rows = "".join(f'<div>שפילער {i+1}:<span class="l">{nm(i)}</span></div>' for i in range(6))
-    pairs = "".join(f'<div>גרופע {GROUP[g]}: שפילער {a+1} + {b+1}</div>' for g, (a, b) in enumerate(PAIRS))
+    pn = lambda i: nm(i) or f"שפילער {i+1}"
+    pairs = "".join(f'<div>גרופע {GROUP[g]}: {pn(a)} + {pn(b)}</div>' for g, (a, b) in enumerate(PAIRS))
     P.append(page(f"""<div class="center" style="margin-top:.15in">
 <div style="font-size:16pt;font-weight:700">א חנוכה סוד־שפיל פאר זעקס גיבורים</div>
 <h1 style="font-size:50pt;line-height:1.1;margin-top:8px">די זוכעניש נאכ'ן<br>קריגעלע אויל</h1>
@@ -397,15 +403,15 @@ def build(names):
     P.append(page(head(2, "דער וועג צום קריגל") + plr(2) +
                   '<div class="inst">גייט פון בית המקדש (אויבן) ביז צום קריגל (אונטן). '
                   '<b>שרייבט אויף די ציפערן וואס איר טרעפט אויפ\'ן ריכטיגן וועג</b>, לויט'"'"'ן סדר. דאס איז דער קאוד!</div>'
-                  + p_maze(CODES[2], rnd), "שפילער 3", 5, CODES[2]))
+                  + p_maze(CODES[2], rnd, W=12, H=13), "שפילער 3", 5, CODES[2]))
     # 6 picture math (player 4)
     P.append(page(head(3, "חשבון מיט בילדער") + plr(3) +
-                  '<div class="inst">יעדעס בילד איז ווערט א נומער. רעכנט אויס וויפיל <b>א מנורה</b>, <b>א דריידל</b> און <b>א קריגל</b> זענען ווערט.</div>'
+                  '<div class="inst">יעדעס בילד איז ווערט א נומער פון 0 ביז 9. די חשבונות העלפן איינער דעם אנדערן: הייבט אן מיט די ערשטע צוויי. רעכנט אויס וויפיל <b>א מנורה</b>, <b>א דריידל</b> און <b>א קריגל</b> זענען ווערט.</div>'
                   + p_picture_math(CODES[3]), "שפילער 4", 6, CODES[3]))
     # 7 gematria (player 5)
     P.append(page(head(4, "די אותיות רעדן") + plr(4) +
-                  '<div class="inst">וואס איז יעדעס בילד? שרייבט אויף <b>דעם ערשטן אות</b> פון זיין נאמען אויף אידיש. '
-                  'דערנאך געפינט אין דער טאבעלע <b>וויפיל דער אות איז ווערט</b> (גימטריא). דאס איז דער קאוד!</div>'
+                  '<div class="inst">ענטפערט אויף יעדע שאלה. שרייבט אויף <b>דעם ערשטן אות</b> פונעם ענטפער, '
+                  'און געפינט אין דער טאבעלע <b>וויפיל דער אות איז ווערט</b> (גימטריא). די דריי ציפערן זענען דער קאוד!</div>'
                   + p_gematria(CODES[4]), "שפילער 5", 7, CODES[4]))
     # 8 candles (player 6)
     P.append(page(head(5, "די ליכטיגע מנורות") + plr(5) +
@@ -417,7 +423,7 @@ def build(names):
                   'וועלכע ציפערן באווייזן זיך?</div>' + p_dots(CODES[6]), "אלע שפילער", 9, CODES[6]))
     # 10 together (pairs)
     qs = p_together(CODES[7])
-    qhtml = "".join(f'<div class="q"><span class="g">גרופע {GROUP[g]}<br><span class="small">שפילער {a+1} + {b+1}</span></span>'
+    qhtml = "".join(f'<div class="q"><span class="g">גרופע {GROUP[g]}<br><span class="small">{pn(a)} + {pn(b)}</span></span>'
                     f'<span style="flex:1">{q}</span><span class="eqbox"></span></div>' for g, ((a, b), (q, _)) in enumerate(zip(PAIRS, qs)))
     P.append(page(head(7, "צוזאמען צום חותם") + '<div class="center player">דער בלאט פון: <b>אלע דריי גרופעס</b></div>' +
                   '<div class="inst">יעדע גרופע ענטפערט אויף איר שאלה. שטעלט צוזאמען די ענטפערס לויט\'ן סדר: '
@@ -440,8 +446,9 @@ def build(names):
 דער טעלעפאן־רעטעניש פירט די קינדער צו דעם ארט, דארט געפינען זיי דעם בלאט, לייזן אויף דאס רעטעניש, און דריקן דעם קאוד.
 בלאט 10 לייגט מען צוזאמען מיט'ן קריגעלע (מיט א מתנה אינעווייניג). די בלעטער 1, 2 און 11 בלייבן ביי די קינדער.</div>
 <table class="org"><tr><th>שטאפל</th><th>וואו באהאלט מען</th><th>וועלכער בלאט</th><th>קאוד</th></tr>{rows}</table>
-<div class="inst" style="font-size:13pt"><b>ענטפערס:</b> שטאפל 4: מנורה=9, דריידל=1, קריגל=6. שטאפל 5: גאפל=ג=3, זייגער=ז=7, בוך=ב=2.
-שטאפל 8: 8−1=7, צוויי ליכט, 8+1=9. אויב מען בלייבט שטעקן, גיט א רמז, אדער ווארט, דער טעלעפאן גיט אליין רמזים.
+<div dir="ltr" style="text-align:center;font-size:14pt;font-weight:700;margin:6px 0">9 + 9 + 1 = 19 &nbsp;&nbsp;|&nbsp;&nbsp; 9 − 1 = 8 &nbsp;&nbsp;|&nbsp;&nbsp; 6 × 1 + 9 = 15</div>
+<div class="inst" style="font-size:13pt"><b>ענטפערס:</b> שטאפל 4: מנורה=9, דריידל=1, קריגל=6 . שטאפל 5: ג (גאנץ)=3, ז (זאת חנוכה)=7, ב (בית המקדש)=2.
+שטאפל 8: זיבן, צוויי, ניין. אויב מען בלייבט שטעקן, גיט א רמז, אדער ווארט, דער טעלעפאן גיט אליין רמזים.
 <b>זיכערהייט:</b> ביי שטאפל 6 גייען די קינדער צו די שבת לייכטער: מאכט זיכער אז גארנישט ברענט.</div>""", "בלויז פאר עלטערן", 12))
     assert len(P) == 12
     return P
