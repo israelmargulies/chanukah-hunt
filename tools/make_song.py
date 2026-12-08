@@ -137,7 +137,7 @@ def render_slow(beats_limit, bpm=80):
             break
         mel.append((midi, l))
         acc += l
-    total = acc * q + 3.0
+    total = acc * q + 1.0
     out = np.zeros(int(total * SR))
 
     def put(clip, at):
@@ -161,4 +161,4 @@ def render_slow(beats_limit, bpm=80):
         put(pluck(CHORD_NOTES[ch][0] - 12, b * q, 0.12), beat)
         beat += b * q
         used += b
-    return out * env(len(out), .3, 1.5)
+    return out[: int(total * SR)] * env(int(total * SR), .3, 0.8)

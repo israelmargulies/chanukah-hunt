@@ -21,7 +21,7 @@ from content import STAGES, NUMBER_WORDS, BASE_URL
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WAIT_LOOPS = 15         # ~15 x (39s slow "Chanukah oy Chanukah" + 3s + hint) ≈ 13 minutes per stage
-TIMEOUT = 3             # seconds of silence after the prompt ends (kept short: silence sounds like a dead line)
+TIMEOUT = 2             # seconds of silence after the prompt ends (kept short: silence sounds like a dead line)
 A = lambda name: f"{BASE_URL}/audio/{name}.mp3"
 U = lambda name: f"{BASE_URL}/{name}.xml"
 INVALID = A("sfx_invalid")
