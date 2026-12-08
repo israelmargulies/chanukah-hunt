@@ -153,6 +153,7 @@ def sfx():
         f = place(f, bell(84 + (k % 5) * 2, 1.0, .12), 2.05 + k * .08)
     out["sfx_fanfare"] = f
     out["hunt_music"] = hunt_music(30)
+    out["wait_music"] = hunt_music(14) * 0.6   # soft bed while waiting for the next code digit
     return out
 
 
