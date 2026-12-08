@@ -349,108 +349,295 @@ def page(inner, tag="", n=None, phone=None):
             f'{inner}{ph}{f"<div class=foot dir=ltr>{n} / 12</div>" if n else ""}</section>')
 
 
+# ------------------------------------------------------------------ extra puzzles (one digit or short codes)
+ABC = "אבגדהוזחטיכלמנסעפצקרשת"
+FINALS = {"ך": "כ", "ם": "מ", "ן": "נ", "ף": "פ", "ץ": "צ"}
+
+
+def die(n, size=90):
+    pips = {1: [(27, 27)], 2: [(15, 15), (39, 39)], 3: [(14, 14), (27, 27), (40, 40)],
+            4: [(15, 15), (39, 15), (15, 39), (39, 39)], 5: [(14, 14), (40, 14), (27, 27), (14, 40), (40, 40)],
+            6: [(15, 13), (39, 13), (15, 27), (39, 27), (15, 41), (39, 41)]}[n]
+    return svg(f'<rect x="3" y="3" width="48" height="48" rx="9" {S}/>' + "".join(f'<circle cx="{x}" cy="{y}" r="5" fill="{INK}"/>' for x, y in pips), size)
+
+
+def p_dice(d, rnd):
+    d = int(d)
+    pairs = [(a, d - a) for a in range(1, 7) if 1 <= d - a <= 6]
+    a, b = rnd.choice(pairs)
+    assert a + b == d
+    return (f'<div class="center" style="display:flex;justify-content:center;gap:40px;margin:20px 0">{die(a, 150)}{die(b, 150)}</div>'
+            f'<div class="center" style="font-size:20pt;font-weight:700">ציילט אלע פינטלעך: <span class="eqbox"></span></div>')
+
+
+def p_count1(d, rnd):
+    want = {"dreidel": int(d), "coin": 5, "menorah": 3, "book": 4, "jug": 2}
+    items = [k for k, n in want.items() for _ in range(n)]
+    rnd.shuffle(items)
+    cols, rows = 6, math.ceil(len(items) / 6)
+    pos = [(c, r) for r in range(rows) for c in range(cols)]
+    rnd.shuffle(pos)
+    draw = {"dreidel": dreidel, "jug": jug_i, "coin": coin, "menorah": mini_menorah, "book": book}
+    out = "".join(f'<div style="position:absolute;left:{c*1.02+0.12}in;top:{r*1.0+0.1}in;transform:rotate({rnd.uniform(-18,18):.0f}deg)">{draw[i](62)}</div>'
+                  for i, (c, r) in zip(items, pos))
+    assert items.count("dreidel") == int(d)
+    return f'<div style="position:relative;width:{cols*1.02+0.2}in;height:{rows*1.0+0.25}in;margin:0 auto;border:2px solid #000;border-radius:14px">{out}</div>'
+
+
+def p_tangle(d, rnd):
+    """Four pictures at the top, tangled lines down to four numbers; follow the menorah's line."""
+    digits = [d] + rnd.sample([x for x in "0123456789" if x != d], 3)
+    perm = [0, 1, 2, 3]
+    while perm[0] in (0,) or perm == sorted(perm):
+        rnd.shuffle(perm)
+    starts = ["menorah", "dreidel", "jug", "coin"]
+    order = rnd.sample(range(4), 4)                   # column of each start picture
+    xs = [70 + i * 150 for i in range(4)]
+    ends = {}
+    paths = ""
+    for si in range(4):
+        x0, x1 = xs[order[si]], xs[perm[si]]
+        c1x, c2x = rnd.choice(xs) + rnd.uniform(-60, 60), rnd.choice(xs) + rnd.uniform(-60, 60)
+        paths += f'<path d="M{x0},70 C{c1x},230 {c2x},300 {x1},470" fill="none" stroke="{INK}" stroke-width="4"/>'
+        ends[perm[si]] = digits[si]
+    draw = {"dreidel": dreidel, "jug": jug_i, "coin": coin, "menorah": mini_menorah}
+    pics = "".join(f'<g transform="translate({xs[order[si]]-30},0)">{draw[starts[si]](60)}</g>' for si in range(4))
+    nums = "".join(f'<rect x="{x-28}" y="470" width="56" height="56" rx="10" fill="#fff" stroke="{INK}" stroke-width="3"/>'
+                   f'<text x="{x}" y="510" font-size="32" font-weight="900" text-anchor="middle" font-family="Heb">{ends[k]}</text>' for k, x in enumerate(xs))
+    assert ends[perm[0]] == d
+    return f'<div class="center"><svg viewBox="0 0 590 540" width="5.6in" xmlns="http://www.w3.org/2000/svg">{paths}{pics}{nums}</svg></div>'
+
+
+def p_odd(d, rnd):
+    n = 8
+    pos = int(d)
+    assert 1 <= pos <= n
+    cells = "".join(f'<div class="oddc"><div>{jug_i(60) if i + 1 == pos else dreidel(60)}</div></div>' for i in range(n))
+    return f'<div class="oddrow">{cells}</div><p class="center" style="font-size:15pt">(ציילט פון רעכטס: דאס ערשטע בילד רעכטס איז נומער 1)</p>'
+
+
+def p_primes(code):
+    seq = [2, 3, 5, int(code), 11, 13]
+    assert code == "7"
+    cells = "".join(f'<div class="seq">{x}</div>' if x != int(code) else '<div class="seq"><span class="eqbox"></span></div>' for x in seq)
+    return (f'<div class="seqrow" dir="ltr">{cells}</div>'
+            '<p class="center" style="font-size:15pt">רמז: יעדער נומער קען מען נאר צעטיילן אויף זיך אליין און אויף 1.</p>')
+
+
+def p_dreidel_letter(code):
+    assert code == "5" and GEMATRIA[4] == "ה"
+    table = "".join(f"<td><b>{GEMATRIA[i]}</b><br>{i+1}</td>" for i in range(9))
+    return (f'<div class="q"><span style="flex:1">ביים דריידל שפיל: וועלכער אות מיינט אז מען נעמט <b>האלב</b>?</span>'
+            f'<span class="small">אות:</span><span class="eqbox"></span></div>'
+            f'<div class="q"><span style="flex:1">וויפיל איז דער אות ווערט אין גימטריא?</span><span class="small">ציפער:</span><span class="eqbox"></span></div>'
+            f'<div class="center" style="margin:10px 0">{dreidel(120)}</div><table class="gem"><tr>{table}</tr></table>')
+
+
+def p_picmath2(code):
+    """Two pictures: j+j+d = 2j+d ; j-d.  Answer order: dreidel, jug."""
+    d_, j_ = int(code[0]), int(code[1])
+    r1, r2 = 2 * j_ + d_, j_ - d_
+    sols = [(x, y) for x in range(10) for y in range(10) if 2 * y + x == r1 and y - x == r2]
+    assert sols == [(d_, j_)], sols
+
+    def row(left, res):
+        return f'<div class="eq">{left}<span class="op">=</span><span class="res">{res}</span></div>'
+    j, dd = jug_i(70), dreidel(70)
+    plus, minus = '<span class="op">+</span>', '<span class="op">−</span>'
+    return (f'<div dir="ltr">{row(j + plus + j + plus + dd, r1)}{row(j + minus + dd, r2)}</div>'
+            f'<div class="ansrow"><div>{dreidel(54)}<span class="eqbox"></span></div><div>{jug_i(54)}<span class="eqbox"></span></div></div>'
+            '<p class="center small">דער קאוד: ערשט דער דריידל, דערנאך דער קריגל</p>')
+
+
+def cipher_map(kind):
+    if kind == "atbash":
+        return {ABC[i]: ABC[21 - i] for i in range(22)}
+    return {ABC[i]: ABC[(i + 11) % 22] for i in range(22)}       # albam
+
+
+def p_cipher(code, kind):
+    plain = " ".join(DIGIT_YI[c] for c in code)
+    norm = "".join(FINALS.get(c, c) for c in plain)
+    m = cipher_map(kind)
+    enc = "".join(m.get(c, c) for c in norm)
+    back = "".join(m.get(c, c) for c in enc)                     # both ciphers are their own inverse
+    assert back == norm
+    name = "את־בש" if kind == "atbash" else "אל־בם"
+    top = "".join(f"<td>{ABC[i]}</td>" for i in range(22))
+    bot = "".join(f"<td>{m[ABC[i]]}</td>" for i in range(22))
+    words = "".join(f'<span class="cw">{w}</span>' for w in enc.split())
+    blanks = "".join('<span class="cwb"></span>' for _ in enc.split())
+    return (f'<div class="center" style="font-size:15pt;margin-bottom:6px">די באהאלטענע ווערטער (געשריבן מיט <b>{name}</b>):</div>'
+            f'<div class="center cwrow">{words}</div>'
+            f'<div class="center" style="font-size:14pt;margin:10px 0 4px">דער שליסל: יעדער אות אויבן ווערט דער אות אונטן (און פארקערט)</div>'
+            f'<table class="key"><tr>{top}</tr><tr>{bot}</tr></table>'
+            f'<div class="center" style="font-size:15pt;margin-top:10px">שרייבט דא די ריכטיגע ווערטער:</div><div class="center cwrow">{blanks}</div>'
+            '<p class="center small">די ווערטער זענען נומערן. שרייבט זיי אויף ווי ציפערן.</p>')
+
+
+SECOND_PLACES = [
+    ("אונטער א קישן אויף א בעט", "ביינאכט לייגט מען אויף מיר דעם קאפ. קוקט אונטער מיר!"),
+    ("אין שאנק מיט די טעלער", "דארט וואוינען די טעלער און די גלעזער."),
+    ("אויף דער פרידזשידער טיר", "איך בין קאלט אינעווייניג, און מען קלעבט אויף מיר בילדער."),
+    ("אין דער באד וואנע", "אין מיר באדט מען זיך מיט וואסער און שוים."),
+    ("אונטער'ן טעפעך ביי דער טיר", "אויף מיר ווישט מען אפ די פיס ווען מען קומט אריין."),
+    ("אין א קעשענע פון א מאנטל", "ווען עס איז קאלט אין דרויסן טוט מען מיך אן. זוכט אין מיינע קעשענעס!"),
+    ("אין קעסטל פון שפילצייג", "דא וואוינען אלע שפילעכלעך."),
+]
+
+KIDS, ADULTS = [0, 1, 5], [2, 3, 4]
+TOTAL = 20
+
+# per stage: (kid title, kid instruction, kid puzzle fn) , (adult title, adult instruction, adult puzzle fn)
+def plan(rnd):
+    c = CODES
+    return [
+        (("דער באהאלטענער נומער", 'פארבט שווארץ <b>יעדעס קעסטל מיט א ש אדער א נ</b> (די אותיות פון "שם" און "נס"). א נומער וועט ארויסקומען!', lambda: p_color_grid(c[0][0], rnd)),
+         ("וואס קומט ווייטער?", "דאס זענען באזונדערע נומערן. וועלכער נומער פעלט אין דער שורה?", lambda: p_primes(c[0][1:]))),
+        (("ציילט די דריידלעך", "וויפיל <b>דריידלעך</b> זענען דא? (נאר דריידלעך!)", lambda: p_count1(c[1][0], rnd)),
+         ("דער אות פונעם דריידל", "ענטפערט אויף די שאלות. דער ענטפער איז דער ציפער.", lambda: p_dreidel_letter(c[1][1:]))),
+        (("די ליכטיגע מנורה", "ציילט וויפיל ליכט ברענען. <b>דעם שמש (דאס הויכע ליכט אין מיטן) רעכנט מען נישט!</b>", lambda: p_candles(c[2][0])),
+         ("דער וועג צום קריגל", "גייט פון בית המקדש (אויבן) ביז צום קריגל (אונטן). <b>דער ציפער אויפ'ן ריכטיגן וועג</b> איז דער קאוד.", lambda: p_maze(c[2][1:], rnd, W=12, H=13))),
+        (("פארבינדט די פינטלעך", "ציט א ליניע פון פינטל 1 צו 2, פון 2 צו 3, און אזוי ווייטער. וועלכער ציפער באווייזט זיך?", lambda: p_dots(c[3][0])),
+         ("חשבון מיט בילדער", "יעדעס בילד איז ווערט א נומער פון 0 ביז 9. רעכנט אויס וויפיל <b>א דריידל</b> און <b>א קריגל</b> זענען ווערט.", lambda: p_picmath2(c[3][1:]))),
+        (("די קוביקעס", "ציילט אלע פינטלעך אויף ביידע קוביקעס צוזאמען.", lambda: p_dice(c[4][0], rnd)),
+         ("די אותיות רעדן", "ענטפערט אויף יעדע שאלה. שרייבט אויף <b>דעם ערשטן אות</b> פונעם ענטפער און געפינט <b>וויפיל ער איז ווערט</b> (גימטריא).", lambda: p_gematria(c[4][1:]))),
+        (("די פארפלאנטערטע שטריקלעך", "גייט מיט'ן פינגער אויף דער ליניע פון דער <b>מנורה</b> ביז אונטן. צו וועלכן נומער קומט זי?", lambda: p_tangle(c[5][0], rnd)),
+         ("א סוד־שריפט: את־בש", "די ווערטער זענען געשריבן אין א סוד־שריפט. נוצט דעם שליסל און לייענט זיי.", lambda: p_cipher(c[5][1:], "atbash"))),
+        (("ווער איז אנדערש?", "אין דער שורה איז איין בילד אנדערש. <b>אויף וועלכן ארט</b> שטייט עס?", lambda: p_odd(c[6][0], rnd)),
+         ("א סוד־שריפט: אל־בם", "נאך א סוד־שריפט! נוצט דעם שליסל און לייענט די ווערטער.", lambda: p_cipher(c[6][1:], "albam"))),
+    ]
+
+
+EXTRA_CSS = """
+.oddrow{display:flex;justify-content:center;gap:6px;margin:30px 0 10px}
+.oddc{border:2px solid #000;border-radius:10px;padding:4px}
+.seqrow{display:flex;justify-content:center;gap:14px;margin:40px 0 20px}
+.seq{font-size:36pt;font-weight:900;border:3px solid #000;border-radius:12px;min-width:.9in;height:.9in;display:flex;align-items:center;justify-content:center}
+.seq .eqbox{border:none;width:.6in}
+table.key{border-collapse:collapse;margin:0 auto}
+table.key td{border:1.5px solid #000;width:.27in;text-align:center;font-size:13pt;font-weight:700;padding:3px 0}
+.cwrow{display:flex;justify-content:center;gap:24px;margin:6px 0}
+.cw{font-size:34pt;font-weight:900;letter-spacing:6px;border-bottom:3px solid #000;padding:0 10px}
+.cwb{display:inline-block;width:1.7in;height:.7in;border:3px dashed #000;border-radius:10px}
+.next{position:absolute;bottom:.62in;right:.75in;left:.75in;border:3px solid #000;border-radius:16px;padding:8px 16px}
+.next .t{font-size:14pt;font-weight:900}
+.next .r{font-size:15.5pt;margin-top:2px}
+.next .d{display:flex;align-items:center;gap:10px;font-size:13.5pt;margin-top:6px}
+.next .d div{width:.55in;height:.6in;border:2.5px dashed #000;border-radius:10px}
+"""
+
+
 def build(names):
     rnd = random.Random(5787)
     nm = lambda i: html.escape(names[i]) if names[i] else ""
-    who = lambda i: (f"<b>{nm(i)}</b>" if names[i] else '<span class="line"></span>')
+    pn = lambda i: nm(i) or f"שפילער {i+1}"
     P = []
 
-    # 1 cover + names
-    rows = "".join(f'<div>שפילער {i+1}:<span class="l">{nm(i)}</span></div>' for i in range(6))
-    pn = lambda i: nm(i) or f"שפילער {i+1}"
+    def pg(inner, tag="", phone=None, nxt=None):
+        n = len(P) + 1
+        ph = ""
+        if phone:
+            ph = (f'<div class="phone"><div class="t">☎ יעצט דריקט דעם <b>גאנצן</b> קאוד אויפ\'ן טעלעפאן,<br>איין ציפער נאכ\'ן קלינגל</div>'
+                  f'<div class="cb">{"".join("<div></div>" for _ in phone)}</div></div>')
+        if nxt:
+            ph = (f'<div class="next"><div class="t">נאך נישט דריקן! דער רעשט פונעם קאוד איז באהאלטן אין אן אנדער ארט:</div>'
+                  f'<div class="r">רעטעניש: {nxt}</div><div class="d">שרייבט אויף אייער ציפער:<div></div> און לויפט זוכן דעם צווייטן בלאט!</div></div>')
+        P.append(f'<section class="page"><div class="frame"></div>{f"<div class=tag><span>{tag}</span></div>" if tag else ""}'
+                 f'{inner}{ph}<div class="foot" dir="ltr">{n} / {TOTAL}</div></section>')
+
+    def head(i, title, part):
+        return f'<div class="head"><span class="s">שטאפל {i+1} פון 8 · {part}</span><h2>{title}</h2></div>'
+
+    # 1 cover
+    rows = "".join(f'<div>שפילער {i+1} {"(קינד)" if i in KIDS else "(גרויס)"}:<span class="l">{nm(i)}</span></div>' for i in range(6))
     pairs = "".join(f'<div>גרופע {GROUP[g]}: {pn(a)} + {pn(b)}</div>' for g, (a, b) in enumerate(PAIRS))
-    P.append(page(f"""<div class="center" style="margin-top:.15in">
+    pg(f"""<div class="center" style="margin-top:.15in">
 <div style="font-size:16pt;font-weight:700">א חנוכה סוד־שפיל פאר זעקס גיבורים</div>
 <h1 style="font-size:50pt;line-height:1.1;margin-top:8px">די זוכעניש נאכ'ן<br>קריגעלע אויל</h1>
-<div style="margin:12px auto 0">{menorah(8, 400)}</div>
-<div style="font-size:15pt;margin:6px 0 4px">אכט סודות, אכט רעטענישן, איין טעלעפאן</div>
+<div style="margin:12px auto 0">{menorah(8, 380)}</div>
+<div style="font-size:15pt;margin:6px 0 4px">אכט שטאפלען, פופצן רעטענישן, איין טעלעפאן</div>
 <div style="display:inline-block;border:3px solid #000;border-radius:40px;padding:4px 26px;font-size:22pt;font-weight:900;direction:ltr">☎ {PHONE}</div></div>
-<h3 class="center" style="font-size:20pt;margin-top:20px">די שפילער</h3><div class="names">{rows}</div>
-<div class="pairs">{pairs}</div>""", n=1))
-
+<h3 class="center" style="font-size:20pt;margin-top:18px">די שפילער</h3><div class="names">{rows}</div>
+<div class="pairs">{pairs}</div>""")
     # 2 story + rules
-    P.append(page(f"""<div class="head"><h2 style="font-size:30pt">די מעשה</h2></div>
+    pg(f"""<div class="head"><h2 style="font-size:30pt">די מעשה</h2></div>
 <div class="inst" style="font-size:16pt">די יוונים זענען אריינגעקומען אין בית המקדש און האבן מטמא געווען דעם גאנצן אויל. די מנורה שטייט פינצטער!
-נאר ערגעץ וואו איז באהאלטן געבליבן <b>איין קליין קריגעלע ריינעם אויל</b>, מיט'ן חותם פונעם כהן גדול. אכט שטאפלען פירן צו אים, און ביי יעדן שטאפל ווארט א סוד־בלאט. ווער וועט עס געפינען? איר!</div>
-<h3 style="font-size:22pt;margin:14px 0 10px">ווי אזוי שפילט מען</h3><ol class="rules">
-<li>רופט אן <b style="direction:ltr;unicode-bidi:embed">{PHONE}</b> און שטעלט אן דעם ספיקער.</li>
+נאר ערגעץ וואו איז באהאלטן געבליבן <b>איין קליין קריגעלע ריינעם אויל</b>, מיט'ן חותם פונעם כהן גדול. אכט שטאפלען פירן צו אים. ווער וועט עס געפינען? איר!</div>
+<h3 style="font-size:22pt;margin:12px 0 8px">ווי אזוי שפילט מען</h3><ol class="rules">
+<li>רופט אן <b style="direction:ltr;unicode-bidi:embed">{PHONE}</b> און שטעלט אן דעם ספיקער. <b>נישט אפלייגן</b> ביזן סוף!</li>
 <li>הערט זיך צו צום רעטעניש. ער זאגט אייך וואו צו זוכן.</li>
-<li>לייגט אוועק דעם טעלעפאן, <b>נישט אפלייגן!</b> און לויפט זוכן.</li>
-<li>דארט געפינט איר א סוד־בלאט. אויבן שטייט וועמענ'ס בלאט עס איז.</li>
-<li>לייזט אויף דאס רעטעניש אויפ'ן בלאט. דער ענטפער איז דער סוד־קאוד.</li>
-<li>נאכ'ן קלינגל, דריקט דעם קאוד <b>איין ציפער יעדעס מאל</b>, און ווארט אויפ'ן קלינגל צווישן יעדן ציפער.</li>
-<li>שווער? ווארט א ביסל, דער טעלעפאן וועט אייך געבן א רמז. מען מעג אויך העלפן איינער דעם אנדערן!</li>
+<li>דארט געפינט איר א <b>בלאט פאר א קינד</b>. לייזט עס אויף: עס גיט דעם <b>ערשטן ציפער</b>.</li>
+<li>אונטן אויפ'ן בלאט שטייט א רמז וואו עס ליגט דער <b>צווייטער בלאט, פאר א גרויסן</b>. גייט אים זוכן!</li>
+<li>דער צווייטער בלאט גיט דעם <b>רעשט פונעם קאוד</b>.</li>
+<li>ערשט דאן, נאכ'ן קלינגל, דריקט דעם גאנצן קאוד, <b>איין ציפער יעדעס מאל</b>, און ווארט אויפ'ן קלינגל צווישן יעדן ציפער.</li>
+<li>שווער? ווארט א ביסל, דער טעלעפאן גיט רמזים. מען מעג העלפן איינער דעם אנדערן!</li>
 <li>איז די שמועס איבערגעריסן געווארן? רופט צוריק, דריקט <b>✱</b> און קלייבט אויס אייער שטאפל.</li>
-<li>פייער רירט מען קיינמאל נישט אן!</li></ol>
-<div class="center" style="margin-top:10px">{jug(120)}</div>""", n=2))
-
-    def head(i, title):
-        return (f'<div class="head"><span class="s">שטאפל {i+1} פון 8</span><h2>{title}</h2></div>')
-
-    def plr(i):
-        return f'<div class="center player">דער בלאט פון: שפילער {i+1} {who(i)}</div>'
-
-    # 3 colour grid (player 1)
-    P.append(page(head(0, "דער באהאלטענער נומער") + plr(0) +
-                  '<div class="inst">פארבט שווארץ <b>יעדעס קעסטל מיט א ש אדער א נ</b> (די אותיות פון "שם" און "נס"). '
-                  'פון די שווארצע קעסטלעך וועט ארויסקומען א נומער. דאס איז דער קאוד!</div>'
-                  + p_color_grid(CODES[0], rnd), "שפילער 1", 3, CODES[0]))
-    # 4 counting (player 2)
-    P.append(page(head(1, "ציילט די אוצרות") + plr(1) +
-                  '<div class="inst">ציילט גוט! <b>ערשטער ציפער:</b> וויפיל דריידלעך זענען דא? <b>צווייטער ציפער:</b> וויפיל קריגלעך אויל זענען דא?</div>'
-                  + p_count(CODES[1], rnd), "שפילער 2", 4, CODES[1]))
-    # 5 maze (player 3)
-    P.append(page(head(2, "דער וועג צום קריגל") + plr(2) +
-                  '<div class="inst">גייט פון בית המקדש (אויבן) ביז צום קריגל (אונטן). '
-                  '<b>שרייבט אויף די ציפערן וואס איר טרעפט אויפ\'ן ריכטיגן וועג</b>, לויט'"'"'ן סדר. דאס איז דער קאוד!</div>'
-                  + p_maze(CODES[2], rnd, W=12, H=13), "שפילער 3", 5, CODES[2]))
-    # 6 picture math (player 4)
-    P.append(page(head(3, "חשבון מיט בילדער") + plr(3) +
-                  '<div class="inst">יעדעס בילד איז ווערט א נומער פון 0 ביז 9. די חשבונות העלפן איינער דעם אנדערן: הייבט אן מיט די ערשטע צוויי. רעכנט אויס וויפיל <b>א מנורה</b>, <b>א דריידל</b> און <b>א קריגל</b> זענען ווערט.</div>'
-                  + p_picture_math(CODES[3]), "שפילער 4", 6, CODES[3]))
-    # 7 gematria (player 5)
-    P.append(page(head(4, "די אותיות רעדן") + plr(4) +
-                  '<div class="inst">ענטפערט אויף יעדע שאלה. שרייבט אויף <b>דעם ערשטן אות</b> פונעם ענטפער, '
-                  'און געפינט אין דער טאבעלע <b>וויפיל דער אות איז ווערט</b> (גימטריא). די דריי ציפערן זענען דער קאוד!</div>'
-                  + p_gematria(CODES[4]), "שפילער 5", 7, CODES[4]))
-    # 8 candles (player 6)
-    P.append(page(head(5, "די ליכטיגע מנורות") + plr(5) +
-                  '<div class="inst">ציילט וויפיל ליכט ברענען אויף יעדע מנורה. <b>דעם שמש (דאס הויכע ליכט אין מיטן) רעכנט מען נישט!</b></div>'
-                  + p_candles(CODES[5]), "שפילער 6", 8, CODES[5]))
-    # 9 dots (everyone)
-    P.append(page(head(6, "פארבינדט די פינטלעך") + '<div class="center player">דער בלאט פון: <b>אלע שפילער צוזאמען</b></div>' +
-                  '<div class="inst">אין יעדן קעסטל, ציט א ליניע פון פינטל 1 צו 2, פון 2 צו 3, און אזוי ווייטער. '
-                  'וועלכע ציפערן באווייזן זיך?</div>' + p_dots(CODES[6]), "אלע שפילער", 9, CODES[6]))
-    # 10 together (pairs)
+<li>פייער רירט מען קיינמאל נישט אן!</li></ol>""")
+    # 3-16 stages 1-7, two pages each
+    for i, ((kt, ki, kf), (at, ai, af)) in enumerate(plan(rnd)):
+        kid, ad = KIDS[i % 3], ADULTS[i % 3]
+        pg(head(i, kt, "בלאט א") + f'<div class="center player">דער בלאט פון: <b>{pn(kid)}</b></div><div class="inst">{ki}</div>' + kf(),
+           tag=pn(kid), nxt=SECOND_PLACES[i][1])
+        pg(head(i, at, "בלאט ב") + f'<div class="center player">דער בלאט פון: <b>{pn(ad)}</b></div><div class="inst">{ai}</div>' + af()
+           + f'<p class="center small">דער ערשטער ציפער איז פון {pn(kid)}\'ס בלאט. אייער ענטפער קומט נאך אים.</p>',
+           tag=pn(ad), phone=CODES[i])
+    # 17 together
     qs = p_together(CODES[7])
     qhtml = "".join(f'<div class="q"><span class="g">גרופע {GROUP[g]}<br><span class="small">{pn(a)} + {pn(b)}</span></span>'
                     f'<span style="flex:1">{q}</span><span class="eqbox"></span></div>' for g, ((a, b), (q, _)) in enumerate(zip(PAIRS, qs)))
-    P.append(page(head(7, "צוזאמען צום חותם") + '<div class="center player">דער בלאט פון: <b>אלע דריי גרופעס</b></div>' +
-                  '<div class="inst">יעדע גרופע ענטפערט אויף איר שאלה. שטעלט צוזאמען די ענטפערס לויט\'ן סדר: '
-                  '<b>גרופע א, דערנאך ב, דערנאך ג</b>. דאס איז דער קאוד פונעם חותם!</div>' + qhtml +
-                  f'<div class="center" style="margin-top:6px">{jug(130)}</div>', "אלע גרופעס", 10, CODES[7]))
-    # 11 certificate
+    pg('<div class="head"><span class="s">שטאפל 8 פון 8</span><h2>צוזאמען צום חותם</h2></div>'
+       '<div class="center player">דער בלאט פון: <b>אלע דריי גרופעס</b></div>'
+       '<div class="inst">יעדע גרופע ענטפערט אויף איר שאלה. שטעלט צוזאמען די ענטפערס לויט\'ן סדר: <b>גרופע א, דערנאך ב, דערנאך ג</b>. דאס איז דער קאוד פונעם חותם!</div>'
+       + qhtml + f'<div class="center" style="margin-top:6px">{jug(120)}</div>', tag="אלע גרופעס", phone=CODES[7])
+    # 18 certificate
     nl = "".join(f"<div><span class=l>{nm(i)}</span></div>" for i in range(6))
-    P.append(page(f"""<div class="center cert" style="margin-top:.1in">{menorah(8, 330)}
+    pg(f"""<div class="center cert" style="margin-top:.1in">{menorah(8, 330)}
 <div style="font-size:22pt;font-weight:700">תעודת כבוד</div><h1>גיבורי חנוכה</h1>
-<p style="font-size:17pt;line-height:1.6;margin:10px 30px">דערמיט ווערט באשטעטיגט, אז די זעקס העלדישע גיבורים האבן אויפגעלייזט אלע אכט סודות,
+<p style="font-size:17pt;line-height:1.6;margin:10px 30px">דערמיט ווערט באשטעטיגט, אז די זעקס העלדישע גיבורים האבן אויפגעלייזט אלע סודות,
 געפונען <b>דאס קריגעלע ריינעם אויל</b> מיט'ן גאנצן חותם פונעם כהן גדול, און געהאלפן אנצינדן די מנורה אין בית המקדש!</p>
 <div class="names" style="width:86%">{nl}</div>
 <div style="font-weight:900;font-size:26pt;margin-top:6px">א פריילעכן חנוכה!</div><div style="font-size:14pt">חנוכה תשפ״ז</div>
-<div class="sig"><div>טאטע</div><div>מאמע</div></div></div>""", n=11))
-    # 12 organizer only
-    rows = "".join(f'<tr><td>{i+1}</td><td>{chassidish(st["place_yi"])}</td><td>בלאט {i+3}</td><td dir="ltr" style="text-align:center;font-weight:900">{st["code"]}</td></tr>'
-                   for i, st in enumerate(STAGES))
-    P.append(page(f"""<div class="head"><span class="s">בלויז פאר די עלטערן</span><h2>וואו צו באהאלטן און די ענטפערס</h2></div>
-<div class="inst">נעמט ארויס דעם בלאט פון בוך איידער די קינדער באקומען עס! <b>שניידט אויס בלעטער 3 ביז 10</b> און באהאלט יעדן בלאט אויפ'ן ארט וואס שטייט דא.
-דער טעלעפאן־רעטעניש פירט די קינדער צו דעם ארט, דארט געפינען זיי דעם בלאט, לייזן אויף דאס רעטעניש, און דריקן דעם קאוד.
-בלאט 10 לייגט מען צוזאמען מיט'ן קריגעלע (מיט א מתנה אינעווייניג). די בלעטער 1, 2 און 11 בלייבן ביי די קינדער.</div>
-<table class="org"><tr><th>שטאפל</th><th>וואו באהאלט מען</th><th>וועלכער בלאט</th><th>קאוד</th></tr>{rows}</table>
-<div dir="ltr" style="text-align:center;font-size:14pt;font-weight:700;margin:6px 0">9 + 9 + 1 = 19 &nbsp;&nbsp;|&nbsp;&nbsp; 9 − 1 = 8 &nbsp;&nbsp;|&nbsp;&nbsp; 6 × 1 + 9 = 15</div>
-<div class="inst" style="font-size:13pt"><b>ענטפערס:</b> שטאפל 4: מנורה=9, דריידל=1, קריגל=6 . שטאפל 5: ג (גאנץ)=3, ז (זאת חנוכה)=7, ב (בית המקדש)=2.
-שטאפל 8: זיבן, צוויי, ניין. אויב מען בלייבט שטעקן, גיט א רמז, אדער ווארט, דער טעלעפאן גיט אליין רמזים.
-<b>זיכערהייט:</b> ביי שטאפל 6 גייען די קינדער צו די שבת לייכטער: מאכט זיכער אז גארנישט ברענט.</div>""", "בלויז פאר עלטערן", 12))
-    assert len(P) == 12
+<div class="sig"><div>טאטע</div><div>מאמע</div></div></div>""")
+    # 19 parents: how it works
+    pg("""<div class="head"><span class="s">בלויז פאר די עלטערן</span><h2>ווי אזוי די שפיל ארבעט</h2></div>
+<div class="inst" style="font-size:12.6pt;line-height:1.55"><b>דער געדאנק:</b> די קינדער רופן אן א טעלעפאן נומער. א קול דערציילט די מעשה פון חנוכה און גיט א רעטעניש וואו צו זוכן.
+ביי יעדן ארט ליגט א בלאט מיט א שפיל. די ענטפערס פון די בלעטער זענען די סוד־קאודן וואס מען דריקט אויפ'ן טעלעפאן. מיט'ן ריכטיגן קאוד גייט מען ווייטער צום נעקסטן שטאפל.
+נאכ'ן לעצטן שטאפל הערט מען א גרויסן "מזל טוב", און דערנאך שפילט "חנוכה, אוי חנוכה" צו טאנצן!</div>
+<h3 style="font-size:16pt;margin:6px 0 3px">וואס מען דארף</h3>
+<div style="font-size:12.6pt">א טעלעפאן מיט ספיקער · א דרוקער · א שער · א קליין קריגל אדער סלוי · א מתנה אינעווייניג (שאקאלאד געלט, דריידלעך) · בלייערס</div>
+<h3 style="font-size:16pt;margin:7px 0 3px">גרייטן (בערך 20 מינוט)</h3><ol class="rules" style="font-size:12.6pt">
+<li style="font-size:12.6pt">דרוקט אויס דאס גאנצע בוך, שווארץ־ווייס.</li>
+<li style="font-size:12.6pt">נעמט ארויס בלעטער 19 און 20 (פאר אייך). די קינדער באקומען בלעטער 1 און 2. בלאט 18 (תעודה) גיט מען ביים סוף.</li>
+<li style="font-size:12.6pt">יעדער שטאפל האט צוויי בלעטער: <b>בלאט א</b> (פאר א קינד) און <b>בלאט ב</b> (פאר א גרויסן). באהאלט זיי לויט דער טאבעלע אויף בלאט 20.</li>
+<li style="font-size:12.6pt">לייגט בלאט 17 צוזאמען מיט'ן קריגל אין דער שפייזקאמער, מיט דער מתנה אינעווייניג.</li>
+<li style="font-size:12.6pt">פרובירט אליין איינמאל אנרופן, צו הערן ווי עס קלינגט.</li></ol>
+<h3 style="font-size:16pt;margin:7px 0 3px">וואס דער טעלעפאן טוט</h3>
+<div style="font-size:12.6pt;line-height:1.5">• ער ווארט ביז 12 מינוט ביי יעדן שטאפל, מיט מוזיק, און גיט רמזים יעדע האלבע מינוט ערך.<br>
+• א פאלשער ציפער: א "בזזז" און א רמז. א פאלשער קאוד: "דער קאוד איז נישט גענוי", און מען פרובירט נאכאמאל.<br>
+• נאך יעדן ריכטיגן ציפער זאגט ער "גוט! און יעצט דער ווייטער ציפער".<br>
+• אויב מען שווייגט צו לאנג, זאגט ער זיך געזונט. רופט צוריק, דריקט ✱, און ענטפערט "1" ביים ריכטיגן שטאפל.<br>
+• א פאלשער קנעפל קען קיינמאל נישט איבערשפרינגען א שטאפל.</div>
+<h3 style="font-size:16pt;margin:7px 0 3px">עצות</h3>
+<div style="font-size:12.6pt;line-height:1.5">• די גאנצע שפיל נעמט בערך א שעה ביז א שעה און א האלב.<br>
+• לאזט די קינדער פירן. די גרויסע העלפן נאר ווען מען בעט.<br>
+• <b>זיכערהייט:</b> ביי שטאפל 6 גייען די קינדער צו די שבת לייכטער. מאכט זיכער אז גארנישט ברענט.</div>""", tag="בלויז פאר עלטערן")
+    # 20 parents: table + answers
+    rows = "".join(f'<tr><td>{i+1}</td><td>{chassidish(STAGES[i]["place_yi"])}</td><td>{2*i+3}</td><td>{SECOND_PLACES[i][0]}</td><td>{2*i+4}</td>'
+                   f'<td dir="ltr" style="text-align:center;font-weight:900">{CODES[i]}</td></tr>' for i in range(7))
+    rows += f'<tr><td>8</td><td>{chassidish(STAGES[7]["place_yi"])}</td><td>17</td><td>מיט\'ן קריגל</td><td></td><td dir="ltr" style="text-align:center;font-weight:900">{CODES[7]}</td></tr>'
+    pg(f"""<div class="head"><span class="s">בלויז פאר די עלטערן</span><h2>וואו צו באהאלטן, און די ענטפערס</h2></div>
+<table class="org" style="margin-top:10px"><tr><th>שטאפל</th><th>ערשטער ארט (דער טעלעפאן פירט אהין)</th><th>בלאט א</th><th>צווייטער ארט</th><th>בלאט ב</th><th>קאוד</th></tr>{rows}</table>
+<div class="inst" style="font-size:12.5pt;line-height:1.55;margin-top:12px"><b>ענטפערס:</b><br>
+1: פארבן גיבט 4 · דער פעלנדיקער נומער 7 (2, 3, 5, <b>7</b>, 11, 13)<br>
+2: צוויי דריידלעך · ה (האלב) = 5<br>
+3: אכט ליכט · אינעם לאבירינט: 3<br>
+4: די פינטלעך מאכן 9 · דריידל=1, קריגל=6<br>
+5: די קוביקעס 3 · ז (זאת חנוכה)=7, ב (בית המקדש)=2<br>
+6: די מנורה'ס ליניע פירט צו 5 · את־בש: פיר אכט<br>
+7: דער קריגל שטייט אויפ'ן ערשטן ארט · אל־בם: זעקס נול<br>
+8: זיבן, צוויי, ניין</div>""", tag="בלויז פאר עלטערן")
+    assert len(P) == TOTAL, len(P)
     return P
 
 
@@ -461,7 +648,7 @@ def main():
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
     names = ([n.strip() for n in a.names.split(",")] if a.names else []) + [""] * 6
-    doc = (f'<!DOCTYPE html><html lang="yi" dir="rtl"><head><meta charset="utf-8"><style>{font_face(a.fonts)}{CSS}</style></head>'
+    doc = (f'<!DOCTYPE html><html lang="yi" dir="rtl"><head><meta charset="utf-8"><style>{font_face(a.fonts)}{CSS}{EXTRA_CSS}</style></head>'
            f'<body>{"".join(build(names[:6]))}</body></html>')
     htmlp = os.path.splitext(a.out)[0] + ".html"
     open(htmlp, "w", encoding="utf-8").write(doc)
