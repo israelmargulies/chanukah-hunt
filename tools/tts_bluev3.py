@@ -57,6 +57,7 @@ def main():
     ap.add_argument("--speed", type=float, default=0.86)
     ap.add_argument("--pause", type=float, default=0.15, help="seconds of silence between sentences")
     ap.add_argument("--only", default="")
+    ap.add_argument("--lang", default="yi", choices=["yi", "en"])
     a = ap.parse_args()
     from blue_onnx import BlueTTS
     b = a.bundle
@@ -66,27 +67,30 @@ def main():
     yiddish_fixed = yiddish_labels.text_to_ipa
     tts = BlueTTS(onnx_dir=os.path.join(b, "onnx"), style_json=os.path.join(b, "voices", a.voice + ".json"),
                   config_path=os.path.join(b, "onnx", "tts.json"), precision="fp32")
-    os.makedirs(OUT, exist_ok=True)
+    out_dir = OUT if a.lang == "yi" else os.path.join(ROOT, "recordings", "tts_en")
+    os.makedirs(out_dir, exist_ok=True)
+    if a.lang == "en":
+        from content_en import EN
     names = [n for n in LINES if not a.only or n in a.only.split(",")]
     for name in names:
-        text = plain(LINES[name])
+        text = plain(LINES[name]) if a.lang == "yi" else EN[name]
         for src, ipa in IPA_FIXES.items():   # make sure each fix really landed in this line's phonemes
-            if src in text:
+            if a.lang == "yi" and src in text:
                 assert ipa in yiddish_fixed(text), (name, src)
         # sentence by sentence, slower, with a real pause after each one (easier for children to follow)
         import re as _re
-        parts = [p for p in _re.split(r"(?<=[.?!:])\s+", text) if p.strip()]
+        parts = [p for p in _re.split(r"(?<=[.?!:])\s+", text) if p.strip()] if a.lang == "yi" else [text]
         chunks, sr = [], 44100
         for part in parts:
-            au, sr = tts.synthesize(part, lang="yi", speed=a.speed)
+            au, sr = tts.synthesize(part, lang=a.lang, speed=a.speed)
             au = au[: max(0, len(au) - int(0.02 * sr))]
             gap = a.pause + (0.2 if part.rstrip()[-1:] in "?!" else 0.0)
             chunks += [au, np.zeros(int(gap * sr), np.float32)]
         audio = np.concatenate(chunks)
-        wav = os.path.join(OUT, name + ".wav")
+        wav = os.path.join(out_dir, name + ".wav")
         sf.write(wav, audio, sr)
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", wav, "-ac", "1", "-b:a", "96k",
-                        os.path.join(OUT, name + ".mp3")], check=True)
+                        os.path.join(out_dir, name + ".mp3")], check=True)
         os.remove(wav)
         rms = float(np.sqrt(np.mean(audio ** 2)))
         print(f"{name:14} {len(audio) / sr:5.1f}s rms={rms:.3f} peak={np.max(np.abs(audio)):.2f}", flush=True)

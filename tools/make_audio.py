@@ -198,6 +198,16 @@ def load_recording(path):
     return x.astype(np.float64) / 32768.0
 
 
+def english_source(name):
+    """recordings/en/<line>.<ext> (a person's recording) wins over recordings/tts_en/<line>.mp3."""
+    for d in (os.path.join(REC, "en"), os.path.join(REC, "tts_en")):
+        if os.path.isdir(d):
+            for f in sorted(os.listdir(d)):
+                if os.path.splitext(f)[0] == name and f.lower().endswith(EXTS):
+                    return os.path.join(d, f)
+    return None
+
+
 def voice():
     """Turn natural recordings in recordings/<line>.<ext> into mixed game audio."""
     os.makedirs(REC, exist_ok=True)
@@ -215,6 +225,11 @@ def voice():
         print("voice", name, flush=True)
         v = load_recording(src)
         v = v / (np.max(np.abs(v)) or 1)
+        en = english_source(name)
+        if en:   # English follows the Yiddish, for listeners who don't follow every Yiddish word
+            e = load_recording(en)
+            e = e / (np.max(np.abs(e)) or 1)
+            v = np.concatenate([v, np.zeros(int(0.8 * SR)), e])
         if name.endswith("_story") or name == "intro":
             v = np.concatenate([np.zeros(int(1.0 * SR)), v, np.zeros(int(1.0 * SR))])
             v = v + fit(story_bed(len(v) / SR), len(v)) * 0.5
