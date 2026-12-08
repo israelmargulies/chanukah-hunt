@@ -1,48 +1,54 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Live test caller: records the call and presses every code. Testing only. -->
+<!-- Live test caller: records the call, mashes keys, a wrong key, fast typing, then every code. Testing only. -->
 <Response>
 <Record recordSession="true" maxLength="900" fileFormat="mp3" action="https://israelmargulies.github.io/chanukah-hunt/tests/noop.xml" method="GET" redirect="false"/>
-<Wait length="84"/>
+<Wait length="12"/>
+<DTMF async="false">5</DTMF>
+<Wait length="53"/>
+<DTMF async="false">9</DTMF>
+<Wait length="20"/>
+<DTMF async="false">9</DTMF>
+<Wait length="14"/>
 <DTMF async="false">4</DTMF>
-<Wait length="5"/>
+<Wait length="1"/>
 <DTMF async="false">7</DTMF>
 <Wait length="29"/>
 <DTMF async="false">2</DTMF>
-<Wait length="5"/>
+<Wait length="4"/>
 <DTMF async="false">5</DTMF>
 <Wait length="29"/>
 <DTMF async="false">8</DTMF>
-<Wait length="5"/>
+<Wait length="4"/>
 <DTMF async="false">3</DTMF>
 <Wait length="26"/>
 <DTMF async="false">9</DTMF>
-<Wait length="5"/>
+<Wait length="4"/>
 <DTMF async="false">1</DTMF>
-<Wait length="5"/>
+<Wait length="4"/>
 <DTMF async="false">6</DTMF>
 <Wait length="26"/>
 <DTMF async="false">3</DTMF>
-<Wait length="5"/>
+<Wait length="4"/>
 <DTMF async="false">7</DTMF>
-<Wait length="5"/>
+<Wait length="4"/>
 <DTMF async="false">2</DTMF>
 <Wait length="26"/>
 <DTMF async="false">5</DTMF>
-<Wait length="5"/>
+<Wait length="4"/>
 <DTMF async="false">4</DTMF>
-<Wait length="5"/>
+<Wait length="4"/>
 <DTMF async="false">8</DTMF>
 <Wait length="25"/>
 <DTMF async="false">1</DTMF>
-<Wait length="5"/>
+<Wait length="4"/>
 <DTMF async="false">6</DTMF>
-<Wait length="5"/>
+<Wait length="4"/>
 <DTMF async="false">0</DTMF>
 <Wait length="31"/>
 <DTMF async="false">7</DTMF>
-<Wait length="5"/>
+<Wait length="4"/>
 <DTMF async="false">2</DTMF>
-<Wait length="5"/>
+<Wait length="4"/>
 <DTMF async="false">9</DTMF>
 <Wait length="60"/>
 <Hangup/>
