@@ -65,7 +65,7 @@ def run(inputs, max_steps=500):
 
 
 def full_correct_inputs():
-    keys = ["T"]  # don't press * at the resume offer
+    keys = []
     for st in STAGES:
         keys += list(st["code"])
     return keys
@@ -114,7 +114,7 @@ def main():
 
     # 4. Wrong / timeout inputs can never advance a stage
     for i, st in enumerate(STAGES, 1):
-        prefix = ["T"] + [d for s in STAGES[: i - 1] for d in s["code"]]
+        prefix = [d for s in STAGES[: i - 1] for d in s["code"]]
         code = st["code"]
         for pos in range(len(code)):
             for bad in [d for d in "0123456789*#" if d != code[pos]] + ["T"]:
@@ -125,25 +125,22 @@ def main():
         check(f"stage {i}: every wrong key / timeout at every digit position blocked", True)
 
     # 5. Wrong digit then retry with the right code advances
-    pre = ["T"]
+    pre = []
     st = STAGES[0]["code"]
     ev, end = run(pre + [st[0], "9" if st[1] != "9" else "8", st[0], st[1]] + ["T"])
     check("stage 1: wrong 2nd digit -> 'wrong_code' -> retry -> advances to s2",
           "s2.xml" in fetched(ev) and (("play", "wrong_code.mp3") in ev or not os.path.exists(os.path.join(ROOT, "audio", "wrong_code.mp3"))))
 
     # 6. Hints alternate and the waiting loop ends with a goodbye, not an endless call
-    ev, end = run(["T"] + ["T"] * 50)
+    ev, end = run(["T"] * 50)
     plays = [e[1] for e in ev if e[0] == "play"]
     hints_ok = ("s1_hint1.mp3" in plays and "s1_hint2.mp3" in plays) or not os.path.exists(os.path.join(ROOT, "audio", "s1_hint1.mp3"))
     check("timeouts: hint1 then hint2 played (when recorded)", hints_ok)
     check("timeouts: waiting loop is bounded and ends with Hangup", end == "HANGUP")
 
-    # 7. Resume: press * then answer 'yes' at stage 5
-    ev, end = run(["*", "T", "T", "T", "1"] + list(STAGES[4]["code"]) + ["T"])
-    check("resume: * -> 'stage 5? press 1' -> s5.xml -> code -> s6.xml",
-          "s5.xml" in fetched(ev) and "s6.xml" in fetched(ev) and "s2.xml" not in fetched(ev))
-    ev, end = run(["*"] + ["T"] * 7 + list(STAGES[0]["code"]) + ["T"])
-    check("resume: no answer -> start over at s1", "resume-none.xml" in fetched(ev) and "s2.xml" in fetched(ev))
+    # 7. No resume menu any more: a * at the start is ignored and the game starts normally
+    ev, end = run(["*"] + list(STAGES[0]["code"]) + ["T"])
+    check("no resume menu: * at the start does not skip, stage 1 still required", "s2.xml" in fetched(ev) and not any("resume" in x for x in fetched(ev)))
 
     sys.exit(1 if check.failed else 0)
 

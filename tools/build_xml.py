@@ -2,8 +2,7 @@
 """Generate every Plivo XML file for the hunt into the repository root.
 
 Flow design (see README "How the keypad logic works"):
-  start.xml      intro; press * within a few seconds to resume, otherwise stage 1
-  resume*.xml    "Stage 2? press 1" ... "Stage 8? press 1", else start over
+  start.xml      greeting, story, how to play, then stage 1
   sN.xml         story + riddle for stage N, then the hunt-wait loop
   sN-wK.xml      wait loop K=1..WAIT_LOOPS: music while kids search; only the
                  FIRST code digit advances. Timeout or wrong key -> hint, next loop.
@@ -57,18 +56,11 @@ def build():
     n = len(STAGES)
     files["start"] = doc(
         play("sfx_opening"),
-        getdigits("*", "resume", [play("resume_offer")], timeout=3),   # callers resuming press * right away
+        play("greeting"),
         play("intro"),
         play("howto"),
         redirect("s1"),
     )
-    # Resume menu: one yes/no question per stage
-    for k in range(2, n + 1):
-        name = "resume" if k == 2 else f"resume-{k}"
-        nxt = f"resume-{k + 1}" if k < n else "resume-none"
-        inner = ([play("resume_intro")] if k == 2 else []) + [play(f"resume_{k}")]
-        files[name] = doc(getdigits("1", f"s{k}", inner, timeout=4), redirect(nxt))
-    files["resume-none"] = doc(play("resume_none"), redirect("s1"))
 
     for i, st in enumerate(STAGES, 1):
         code = st["code"]
@@ -106,7 +98,7 @@ def build():
 
 if __name__ == "__main__":
     import glob
-    for old in glob.glob(os.path.join(ROOT, "stage-*.xml")):
+    for old in glob.glob(os.path.join(ROOT, "stage-*.xml")) + glob.glob(os.path.join(ROOT, "resume*.xml")) + glob.glob(os.path.join(ROOT, "s[0-9]-w*.xml")):
         os.remove(old)
     files = build()
     for name, body in files.items():

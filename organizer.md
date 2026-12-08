@@ -28,7 +28,7 @@ holds a secret code that unlocks the next part of the story. The last code is wr
 | 8 | THE JUG: hide a small jar/jug with a 'seal' label in the pantry (food cupboard). Put the prize inside.<br>דאָס קריגעלע מיטן זיגל — אין דער שפּײַזקאַמער (שאַפֿע מיט עסנוואַרג) | **7 2 9** (Seal label on the jug) |
 
 ## How the call works
-* The intro plays, then a short pause: pressing **\*** there resumes an earlier game (it asks "stage 2? … stage 8?" — press 1 at the right one). Otherwise the game starts.
+* The greeting, story and how-to-play instructions play, then stage 1 starts. If a call is cut off, call back and re-enter the codes already found.
 * Each stage: a story and riddle, then a **ding**. Music plays while the children search.
 * When they find the card, they press the code **one digit at a time, waiting for the ding between digits**.
 * A wrong digit gives a buzz and a hint, or "the code isn't right, try again from the start". Wrong codes and silence can never skip ahead.

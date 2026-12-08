@@ -222,7 +222,7 @@ def p_gematria(code):
             "2": ("אין וועלכן הייליגן ארט איז געשען דער נס פון אויל? (צוויי ווערטער)", "ב")}
     assert all(GEMATRIA[int(d) - 1] == bank[d][1] for d in code)
     rows = "".join(f'<div class="q"><span class="g">{["ערשטער", "צווייטער", "דריטער"][k]}</span><span style="flex:1">{bank[d][0]}</span>'
-                   f'<span class="small">ערשטער אות:</span><span class="eqbox"></span><span class="small">ציפער:</span><span class="eqbox"></span></div>'
+                   f'<span class="small">ערשטער אות:</span><span class="eqbox"></span><span class="small">נומער:</span><span class="eqbox"></span></div>'
                    for k, d in enumerate(code))
     table = "".join(f"<td><b>{GEMATRIA[i]}</b><br>{i+1}</td>" for i in range(9))
     return f'{rows}<table class="gem"><tr>{table}</tr></table>'
@@ -262,7 +262,7 @@ def p_dots(code):
         dots = "".join(f'<circle cx="{x}" cy="{y}" r="3.2" fill="{INK}"/><text x="{x+6}" y="{y-5}" font-size="11" font-family="Heb" font-weight="700">{i+1}</text>'
                        for i, (x, y) in enumerate(pts))
         note = "און צוריק צו 1" if closed else ""
-        boxes.append(f'<div class="dotbox"><div class="ord">{["ערשטער", "צווייטער", "דריטער"][k]} ציפער</div>'
+        boxes.append(f'<div class="dotbox"><div class="ord">{["ערשטער", "צווייטער", "דריטער"][k]} נומער</div>'
                      f'<svg viewBox="0 0 100 165" width="1.85in" xmlns="http://www.w3.org/2000/svg">{dots}</svg><div class="small">{note}</div></div>')
     return f'<div class="dots">{"".join(boxes)}</div>'
 
@@ -343,7 +343,7 @@ table.org th{font-weight:900}
 def page(inner, tag="", n=None, phone=None):
     ph = ""
     if phone:
-        ph = (f'<div class="phone"><div class="t">☎ דריקט דעם קאוד אויפ\'ן טעלעפאן,<br>איין ציפער נאכ\'ן קלינגל</div>'
+        ph = (f'<div class="phone"><div class="t">☎ דריקט דעם קאוד אויפ\'ן טעלעפאן,<br>איין נומער נאכ\'ן קלינגל</div>'
               f'<div class="cb">{"".join("<div></div>" for _ in phone)}</div></div>')
     return (f'<section class="page"><div class="frame"></div>{f"<div class=tag><span>{tag}</span></div>" if tag else ""}'
             f'{inner}{ph}{f"<div class=foot dir=ltr>{n} / 12</div>" if n else ""}</section>')
@@ -429,7 +429,7 @@ def p_dreidel_letter(code):
     table = "".join(f"<td><b>{GEMATRIA[i]}</b><br>{i+1}</td>" for i in range(9))
     return (f'<div class="q"><span style="flex:1">ביים דריידל שפיל: וועלכער אות מיינט אז מען נעמט <b>האלב</b>?</span>'
             f'<span class="small">אות:</span><span class="eqbox"></span></div>'
-            f'<div class="q"><span style="flex:1">וויפיל איז דער אות ווערט אין גימטריא?</span><span class="small">ציפער:</span><span class="eqbox"></span></div>'
+            f'<div class="q"><span style="flex:1">וויפיל איז דער אות ווערט אין גימטריא?</span><span class="small">נומער:</span><span class="eqbox"></span></div>'
             f'<div class="center" style="margin:10px 0">{dreidel(120)}</div><table class="gem"><tr>{table}</tr></table>')
 
 
@@ -472,7 +472,7 @@ def p_cipher(code, kind):
             f'<div class="center" style="font-size:14pt;margin:10px 0 4px">דער שליסל: יעדער אות אויבן ווערט דער אות אונטן (און פארקערט)</div>'
             f'<table class="key"><tr>{top}</tr><tr>{bot}</tr></table>'
             f'<div class="center" style="font-size:15pt;margin-top:10px">שרייבט דא די ריכטיגע ווערטער:</div><div class="center cwrow">{blanks}</div>'
-            '<p class="center small">די ווערטער זענען נומערן. שרייבט זיי אויף ווי ציפערן.</p>')
+            '<p class="center small">די ווערטער זענען נומערן. שרייבט זיי אויף ווי נומערן.</p>')
 
 
 SECOND_PLACES = [
@@ -495,10 +495,10 @@ def plan(rnd):
         (("דער באהאלטענער נומער", 'פארבט שווארץ <b>יעדעס קעסטל מיט א ש אדער א נ</b> (די אותיות פון "שם" און "נס"). א נומער וועט ארויסקומען!', lambda: p_color_grid(c[0][0], rnd)),
          ("וואס קומט ווייטער?", "דאס זענען באזונדערע נומערן. וועלכער נומער פעלט אין דער שורה?", lambda: p_primes(c[0][1:]))),
         (("ציילט די דריידלעך", "וויפיל <b>דריידלעך</b> זענען דא? (נאר דריידלעך!)", lambda: p_count1(c[1][0], rnd)),
-         ("דער אות פונעם דריידל", "ענטפערט אויף די שאלות. דער ענטפער איז דער ציפער.", lambda: p_dreidel_letter(c[1][1:]))),
+         ("דער אות פונעם דריידל", "ענטפערט אויף די שאלות. דער ענטפער איז דער נומער.", lambda: p_dreidel_letter(c[1][1:]))),
         (("די ליכטיגע מנורה", "ציילט וויפיל ליכט ברענען. <b>דעם שמש (דאס הויכע ליכט אין מיטן) רעכנט מען נישט!</b>", lambda: p_candles(c[2][0])),
-         ("דער וועג צום קריגל", "גייט פון בית המקדש (אויבן) ביז צום קריגל (אונטן). <b>דער ציפער אויפ'ן ריכטיגן וועג</b> איז דער קאוד.", lambda: p_maze(c[2][1:], rnd, W=12, H=13))),
-        (("פארבינדט די פינטלעך", "ציט א ליניע פון פינטל 1 צו 2, פון 2 צו 3, און אזוי ווייטער. וועלכער ציפער באווייזט זיך?", lambda: p_dots(c[3][0])),
+         ("דער וועג צום קריגל", "גייט פון בית המקדש (אויבן) ביז צום קריגל (אונטן). <b>דער נומער אויפ'ן ריכטיגן וועג</b> איז דער קאוד.", lambda: p_maze(c[2][1:], rnd, W=12, H=13))),
+        (("פארבינדט די פינטלעך", "ציט א ליניע פון פינטל 1 צו 2, פון 2 צו 3, און אזוי ווייטער. וועלכער נומער באווייזט זיך?", lambda: p_dots(c[3][0])),
          ("חשבון מיט בילדער", "יעדעס בילד איז ווערט א נומער פון 0 ביז 9. רעכנט אויס וויפיל <b>א דריידל</b> און <b>א קריגל</b> זענען ווערט.", lambda: p_picmath2(c[3][1:]))),
         (("די קוביקעס", "ציילט אלע פינטלעך אויף ביידע קוביקעס צוזאמען.", lambda: p_dice(c[4][0], rnd)),
          ("די אותיות רעדן", "ענטפערט אויף יעדע שאלה. שרייבט אויף <b>דעם ערשטן אות</b> פונעם ענטפער און געפינט <b>וויפיל ער איז ווערט</b> (גימטריא).", lambda: p_gematria(c[4][1:]))),
@@ -538,11 +538,11 @@ def build(names):
         n = len(P) + 1
         ph = ""
         if phone:
-            ph = (f'<div class="phone"><div class="t">☎ יעצט דריקט דעם <b>גאנצן</b> קאוד אויפ\'ן טעלעפאן,<br>איין ציפער נאכ\'ן קלינגל</div>'
+            ph = (f'<div class="phone"><div class="t">☎ יעצט דריקט דעם <b>גאנצן</b> קאוד אויפ\'ן טעלעפאן,<br>איין נומער נאכ\'ן קלינגל</div>'
                   f'<div class="cb">{"".join("<div></div>" for _ in phone)}</div></div>')
         if nxt:
             ph = (f'<div class="next"><div class="t">נאך נישט דריקן! דער רעשט פונעם קאוד איז באהאלטן אין אן אנדער ארט:</div>'
-                  f'<div class="r">רעטעניש: {nxt}</div><div class="d">שרייבט אויף אייער ציפער:<div></div> און לויפט זוכן דעם צווייטן בלאט!</div></div>')
+                  f'<div class="r">רעטעניש: {nxt}</div><div class="d">שרייבט אויף אייער נומער:<div></div> און לויפט זוכן דעם צווייטן בלאט!</div></div>')
         P.append(f'<section class="page"><div class="frame"></div>{f"<div class=tag><span>{tag}</span></div>" if tag else ""}'
                  f'{inner}{ph}<div class="foot" dir="ltr">{n} / {TOTAL}</div></section>')
 
@@ -567,12 +567,12 @@ def build(names):
 <h3 style="font-size:22pt;margin:12px 0 8px">ווי אזוי שפילט מען</h3><ol class="rules">
 <li>רופט אן <b style="direction:ltr;unicode-bidi:embed">{PHONE}</b> און שטעלט אן דעם ספיקער. <b>נישט אפלייגן</b> ביזן סוף!</li>
 <li>הערט זיך צו צום רעטעניש. ער זאגט אייך וואו צו זוכן.</li>
-<li>דארט געפינט איר א <b>בלאט פאר א קינד</b>. לייזט עס אויף: עס גיט דעם <b>ערשטן ציפער</b>.</li>
+<li>דארט געפינט איר א <b>בלאט פאר א קינד</b>. לייזט עס אויף: עס גיט דעם <b>ערשטן נומער</b>.</li>
 <li>אונטן אויפ'ן בלאט שטייט א רמז וואו עס ליגט דער <b>צווייטער בלאט, פאר א גרויסן</b>. גייט אים זוכן!</li>
 <li>דער צווייטער בלאט גיט דעם <b>רעשט פונעם קאוד</b>.</li>
-<li>ערשט דאן, נאכ'ן קלינגל, דריקט דעם גאנצן קאוד, <b>איין ציפער יעדעס מאל</b>, און ווארט אויפ'ן קלינגל צווישן יעדן ציפער.</li>
+<li>ערשט דאן, נאכ'ן קלינגל, דריקט דעם גאנצן קאוד, <b>איין נומער יעדעס מאל</b>, און ווארט אויפ'ן קלינגל צווישן יעדן נומער.</li>
 <li>שווער? ווארט א ביסל, דער טעלעפאן גיט רמזים. מען מעג העלפן איינער דעם אנדערן!</li>
-<li>איז די שמועס איבערגעריסן געווארן? רופט צוריק, דריקט <b>✱</b> און קלייבט אויס אייער שטאפל.</li>
+<li>איז די שמועס איבערגעריסן געווארן? רופט צוריק, הערט זיך צו, און דריקט נאכאמאל די קאודן וואס איר האט שוין.</li>
 <li>פייער רירט מען קיינמאל נישט אן!</li></ol>""")
     # 3-16 stages 1-7, two pages each
     for i, ((kt, ki, kf), (at, ai, af)) in enumerate(plan(rnd)):
@@ -580,7 +580,7 @@ def build(names):
         pg(head(i, kt, "בלאט א") + f'<div class="center player">דער בלאט פון: <b>{pn(kid)}</b></div><div class="inst">{ki}</div>' + kf(),
            tag=pn(kid), nxt=SECOND_PLACES[i][1])
         pg(head(i, at, "בלאט ב") + f'<div class="center player">דער בלאט פון: <b>{pn(ad)}</b></div><div class="inst">{ai}</div>' + af()
-           + f'<p class="center small">דער ערשטער ציפער איז פון {pn(kid)}\'ס בלאט. אייער ענטפער קומט נאך אים.</p>',
+           + f'<p class="center small">דער ערשטער נומער איז פון {pn(kid)}\'ס בלאט. אייער ענטפער קומט נאך אים.</p>',
            tag=pn(ad), phone=CODES[i])
     # 17 together
     qs = p_together(CODES[7])
@@ -614,9 +614,9 @@ def build(names):
 <li style="font-size:12.6pt">פרובירט אליין איינמאל אנרופן, צו הערן ווי עס קלינגט.</li></ol>
 <h3 style="font-size:16pt;margin:7px 0 3px">וואס דער טעלעפאן טוט</h3>
 <div style="font-size:12.6pt;line-height:1.5">• ער ווארט ביז 12 מינוט ביי יעדן שטאפל, מיט מוזיק, און גיט רמזים יעדע האלבע מינוט ערך.<br>
-• א פאלשער ציפער: א "בזזז" און א רמז. א פאלשער קאוד: "דער קאוד איז נישט גענוי", און מען פרובירט נאכאמאל.<br>
-• נאך יעדן ריכטיגן ציפער זאגט ער "גוט! און יעצט דער ווייטער ציפער".<br>
-• אויב מען שווייגט צו לאנג, זאגט ער זיך געזונט. רופט צוריק, דריקט ✱, און ענטפערט "1" ביים ריכטיגן שטאפל.<br>
+• א פאלשער נומער: א "בזזז" און א רמז. א פאלשער קאוד: "דער קאוד איז נישט גענוי", און מען פרובירט נאכאמאל.<br>
+• נאך יעדן ריכטיגן נומער זאגט ער "גוט! און יעצט דער ווייטער נומער".<br>
+• אויב מען שווייגט צו לאנג (בערך 13 מינוט), זאגט ער זיך געזונט. רופט צוריק און דריקט נאכאמאל די קאודן פון די שטאפלען וואס מען האט שוין.<br>
 • א פאלשער קנעפל קען קיינמאל נישט איבערשפרינגען א שטאפל.</div>
 <h3 style="font-size:16pt;margin:7px 0 3px">עצות</h3>
 <div style="font-size:12.6pt;line-height:1.5">• די גאנצע שפיל נעמט בערך א שעה ביז א שעה און א האלב.<br>

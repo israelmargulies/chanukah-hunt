@@ -33,7 +33,7 @@ for i, st in enumerate(STAGES, 1):
     g.append(f"| {i} | {st['place_en']}<br>{st['place_yi']} | **{' '.join(st['code'])}** ({what}) |\n")
 g.append(f"""
 ## How the call works
-* The intro plays, then a short pause: pressing **\\*** there resumes an earlier game (it asks "stage 2? … stage 8?" — press 1 at the right one). Otherwise the game starts.
+* The greeting, story and how-to-play instructions play, then stage 1 starts. If a call is cut off, call back and re-enter the codes already found.
 * Each stage: a story and riddle, then a **ding**. Music plays while the children search.
 * When they find the card, they press the code **one digit at a time, waiting for the ding between digits**.
 * A wrong digit gives a buzz and a hint, or "the code isn't right, try again from the start". Wrong codes and silence can never skip ahead.
@@ -65,7 +65,7 @@ for i, st in enumerate(STAGES, 1):
     big = " ".join(st["code"])
     if i < 8:
         cards.append(f"""<div class="card"><div class="t">סוד־צעטל {i}</div><div class="m">🕎</div>
-<div class="code">{big}</div><div class="s">דריקט דעם קאָד, איין ציפֿער נאָך דעם אַנדערן, נאָך יעדן קלינגל</div></div>""")
+<div class="code">{big}</div><div class="s">דריקט דעם קאָד, איין נומער נאָך דעם אַנדערן, נאָך יעדן קלינגל</div></div>""")
     else:
         cards.append(f"""<div class="card seal"><div class="t">זיגל פֿונעם קויען גאָדל</div><div class="m">🫙</div>
 <div class="code">{big}</div><div class="s">ריינער אייל · בייס־האַמיקדעש</div></div>""")
@@ -83,7 +83,7 @@ body{{font-family:'Frank Ruhl Libre','David',serif;margin:0;padding:10mm;backgro
 <div class="grid">{''.join(cards)}</div></body></html>"""
 open(os.path.join(ROOT, "cards.html"), "w", encoding="utf-8").write(page)
 
-order = ["intro", "resume_offer", "resume_intro"] + [f"resume_{n}" for n in range(2, 9)] + ["resume_none"]
+order = ["greeting", "intro", "howto"] + [f"stage_{n}" for n in range(1, 9)]
 for i in range(1, 9):
     order += [f"s{i}_story", f"s{i}_hint1", f"s{i}_hint2"]
 order += ["remind", "wrong_code", "giveup", "victory"]

@@ -24,7 +24,12 @@ def plain(s):
 
 
 # Words the Chassidish G2P can't say the way the family says them: plain spelling -> exact IPA
-IPA_FIXES = {"קויען גאדל": "kˈɔhən ɡˈɔdəl", "קויאנים": "kɔhˈanim"}   # Kohen Godel, Kohanim
+IPA_FIXES = {"קויען גאדל": "kˈɔjhən ɡˈudl",        # Koyhen Gudel (Chassidish)
+             "קויאנים": "kɔjhˈanim",               # Koyhanim
+             "שלום עליכם": "ʃˈuləm alˈɛjxəm",      # Shulem Aleichem
+             "הויז": "hˈɔjz",                       # hoyz
+             "נומערן": "nˈumərn", "נומער": "nˈumər",  # nummer (like "number")
+             "מזל טוב": "mˈazl tˈɔv"}                 # mazel tov
 
 
 def patch_g2p(bundle):
