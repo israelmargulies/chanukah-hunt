@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Response>
-<GetDigits action="https://israelmargulies.github.io/chanukah-hunt/s8-d2.xml" method="GET" numDigits="1" validDigits="7" retries="1" timeout="10" finishOnKey="none" redirect="true" invalidDigitsSound="https://israelmargulies.github.io/chanukah-hunt/audio/sfx_invalid.mp3"><Play>https://israelmargulies.github.io/chanukah-hunt/audio/remind.mp3</Play><Play>https://israelmargulies.github.io/chanukah-hunt/audio/hunt_music.mp3</Play></GetDigits>
-<Play>https://israelmargulies.github.io/chanukah-hunt/audio/s8_hint2.mp3</Play>
+<GetDigits action="https://israelmargulies.github.io/chanukah-hunt/s8-d2.xml" method="GET" numDigits="1" validDigits="7" retries="1" timeout="10" finishOnKey="none" redirect="true" invalidDigitsSound="https://israelmargulies.github.io/chanukah-hunt/audio/sfx_invalid.mp3"><Play>https://israelmargulies.github.io/chanukah-hunt/audio/hunt_music.mp3</Play></GetDigits>
 <Redirect method="GET">https://israelmargulies.github.io/chanukah-hunt/s8-w3.xml</Redirect>
 </Response>

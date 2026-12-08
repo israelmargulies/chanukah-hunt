@@ -51,9 +51,14 @@ g.append("""
 Everything lives in `tools/content.py`. Edit it on GitHub and save: the "Generate Yiddish audio" workflow re-records
 the narration and rebuilds the call files automatically (about 5–10 minutes). Re-print the cards afterwards.
 
-## Your own voice (recommended for the most natural Yiddish)
-The narration is made by a computer voice. For a warmer, Chassidish-sounding game, record yourself reading
-**RECORDING-SCRIPT.md** and upload each recording as an MP3 with the same name into the `audio/` folder.
+## Record the narration (needed once, about 20 minutes)
+There is no reliable Yiddish computer voice, so the story is told in a real voice: yours (or a grandparent's or a
+friend's). Open **RECORDING-SCRIPT.md** and record each line with your phone's voice recorder. Name each file
+exactly as shown (e.g. `s1_story.m4a`). Any format works (m4a, mp3, wav, ogg).
+Then on GitHub open the **recordings** folder, choose **Add file → Upload files**, drop the files and commit.
+The workflow trims silence, evens out the volume, puts music under the story lines and the victory, and publishes
+everything in about 2 minutes. You can upload a few lines at a time. Lines that aren't recorded yet are skipped,
+so the game still runs with music and dings.
 """)
 open(os.path.join(ROOT, "organizer.md"), "w", encoding="utf-8").write("".join(g))
 
@@ -85,11 +90,11 @@ for i in range(1, 9):
     order += [f"s{i}_story", f"s{i}_hint1", f"s{i}_hint2"]
 order += ["remind", "wrong_code", "giveup", "victory"]
 r = ["# Recording script / רעקאָרדירונג־טעקסט\n\n",
-     "Record each line, save as MP3 with exactly this file name, and upload to `audio/`.\n",
-     "Story files (`sN_story`, `intro`) sound best with a little pause at the end; finish story lines by saying the code instruction slowly.\n",
-     "`victory` must be saved as **victory_music_voice.mp3**.\n\n"]
+     "Record each line with any phone voice recorder and name the file exactly as shown (any format: m4a, mp3, wav, ogg).\n",
+     "Upload them to the `recordings/` folder on GitHub (Add file → Upload files). Music and the ding are added automatically.\n",
+     "Tips: lively, warm storyteller voice, a bit slower than normal speech, quiet room, phone ~20 cm from your mouth.\n\n"]
 for k in order:
-    fn = "victory_music_voice.mp3" if k == "victory" else k + ".mp3"
+    fn = k + ".m4a"
     r.append(f"### `{fn}`\n\n<div dir=\"rtl\">{html.escape(LINES[k])}</div>\n\n")
 open(os.path.join(ROOT, "RECORDING-SCRIPT.md"), "w", encoding="utf-8").write("".join(r))
 print("docs written")

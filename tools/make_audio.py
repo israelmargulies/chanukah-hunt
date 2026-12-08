@@ -2,13 +2,13 @@
 """Generate all game audio into audio/*.mp3 (16 kHz mono, as Plivo recommends).
 
   python tools/make_audio.py --sfx     original synthesized music + sound effects
-  python tools/make_audio.py --voice   Yiddish narration with Meta MMS-TTS
-                                       (facebook/mms-tts-yid), mixed over music
+  python tools/make_audio.py --voice   natural Yiddish recordings from recordings/
+                                       (any phone format), cleaned and mixed over music
 All music is original (generated here from code), so there is nothing licensed.
 A parent can replace any voice file with a home recording of the same name:
 see RECORDING-SCRIPT.md.
 """
-import os, sys, re, subprocess, unicodedata, argparse
+import os, sys, subprocess, argparse
 import numpy as np
 from scipy.io import wavfile
 
@@ -180,88 +180,47 @@ def resample(x, sr_from, sr_to=SR):
     return np.interp(np.linspace(0, len(x) - 1, n), np.arange(len(x)), x)
 
 
-# ---------------------------------------------------------------- TTS
-LIGATURES = {"װ": "וו", "ױ": "וי", "ײ": "יי"}
-PRECOMPOSED = {"אַ": "אַ", "אָ": "אָ", "פּ": "פּ", "פֿ": "פֿ",
-               "ײַ": "ײַ", "וּ": "וּ", "יִ": "יִ", "וֹ": "וֹ",
-               "שׂ": "שׂ", "כּ": "כּ", "בֿ": "בֿ", "בּ": "בּ", "תּ": "תּ"}
+# ---------------------------------------------------------------- voice
+REC = os.path.join(ROOT, "recordings")
+EXTS = (".mp3", ".m4a", ".wav", ".ogg", ".opus", ".aac", ".webm", ".3gp", ".amr", ".flac", ".mp4")
 
 
-def variants(text):
-    base = text.replace("־", " ")
-    v = {"as_written": base}
-    sep = base
-    for k, val in LIGATURES.items():
-        sep = sep.replace(k, val)
-    v["no_ligatures"] = sep
-    lig = sep.replace("וו", "װ").replace("יי", "ײ").replace("וי", "ױ")
-    v["ligatures"] = lig
-    pre = lig
-    for k, val in PRECOMPOSED.items():
-        pre = pre.replace(val, k)
-    v["precomposed"] = pre
-    v["no_points"] = "".join(ch for ch in unicodedata.normalize("NFD", sep) if not unicodedata.combining(ch))
-    return v
+def load_recording(path):
+    """Decode any phone recording, trim leading/trailing silence, return float mono at SR."""
+    wav = os.path.join(WORK, "rec.wav")
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", path, "-ac", "1", "-ar", str(SR),
+                    "-af", "highpass=f=80,silenceremove=start_periods=1:start_threshold=-45dB:"
+                           "stop_periods=-1:stop_duration=0.6:stop_threshold=-45dB,loudnorm=I=-18:TP=-2",
+                    wav], check=True)
+    sr, x = wavfile.read(wav)
+    return x.astype(np.float64) / 32768.0
 
 
 def voice():
-    import torch
-    from transformers import VitsModel, AutoTokenizer
-    model = VitsModel.from_pretrained("facebook/mms-tts-yid")
-    tok = AutoTokenizer.from_pretrained("facebook/mms-tts-yid")
-    vocab = set(tok.get_vocab().keys())
-    report = [f"is_uroman={getattr(tok, 'is_uroman', None)}", "vocab=" + "".join(sorted(vocab))]
-
-    def oov(s):
-        return {c for c in s if c not in vocab and not c.isspace() and c not in ".,?!:;"}
-
-    # choose the spelling variant the model's vocabulary covers best
-    sample = " ".join(LINES.values())
-    scores = {k: len([c for c in s if c in oov(s)]) + (25 if k == 'no_points' else 0) for k, s in variants(sample).items()}
-    best = min(scores, key=scores.get)
-    report.append(f"variant scores (OOV chars): {scores} -> using {best}")
-    report.append(f"remaining OOV characters: {sorted(oov(variants(sample)[best]))}")
-    model.config.speaking_rate = 0.92  # a touch slower for children
-    sr = model.config.sampling_rate
-    torch.manual_seed(7)
-
-    def say(text):
-        parts = [p.strip() for p in re.split(r"(?<=[.?!:])\s+", text) if p.strip()]
-        chunks = []
-        for p in parts:
-            s = variants(p)[best]
-            if getattr(tok, "is_uroman", False):
-                import uroman
-                s = uroman.Uroman().romanize_string(s, lcode="yid")
-            inputs = tok(s, return_tensors="pt")
-            with torch.no_grad():
-                w = model(**inputs).waveform[0].numpy()
-            chunks += [w, np.zeros(int(sr * (0.45 if p[-1] in "?!" else 0.3)))]
-        return resample(np.concatenate(chunks), sr)
-
-    voices = {}
-    for name, text in LINES.items():
-        print("TTS", name, flush=True)
-        voices[name] = say(text)
-
-    for name, v in voices.items():
+    """Turn natural recordings in recordings/<line>.<ext> into mixed game audio."""
+    os.makedirs(REC, exist_ok=True)
+    have = {os.path.splitext(f)[0]: os.path.join(REC, f) for f in os.listdir(REC) if f.lower().endswith(EXTS)}
+    missing = []
+    for name in LINES:
+        src = have.get(name) or (have.get("victory_music_voice") if name == "victory" else None)
+        if not src:
+            missing.append(name)
+            continue
+        print("voice", name, flush=True)
+        v = load_recording(src)
         v = v / (np.max(np.abs(v)) or 1)
         if name.endswith("_story") or name == "intro":
-            lead = np.zeros(int(1.0 * SR))
-            v = np.concatenate([lead, v, np.zeros(int(1.0 * SR))])
-            bed = story_bed(len(v) / SR)
-            v = v + fit(bed, len(v)) * 0.9
+            v = np.concatenate([np.zeros(int(1.0 * SR)), v, np.zeros(int(1.0 * SR))])
+            v = v + fit(story_bed(len(v) / SR), len(v)) * 0.5
             v = np.concatenate([v, bell(81, 0.9, .45)])   # the "ding": kids may now enter the code
         elif name == "victory":
             name = "victory_music_voice"
-            lead = festive(4.0)
             body = np.concatenate([np.zeros(int(.3 * SR)), v, np.zeros(int(1.5 * SR))])
-            bed = festive(len(body) / SR) * 0.18
-            v = np.concatenate([lead * 0.8, body + fit(bed, len(body))])
+            v = np.concatenate([festive(4.0) * 0.8, body + fit(festive(len(body) / SR), len(body)) * 0.18])
         to_mp3(name, v)
-    with open(os.path.join(OUT, "tts_report.txt"), "w", encoding="utf-8") as f:
-        f.write("\n".join(report) + "\n")
-    print("\n".join(report))
+    report = f"recorded: {len(LINES) - len(missing)}/{len(LINES)}\nmissing: {', '.join(missing) or 'none'}\n"
+    open(os.path.join(OUT, "voice_report.txt"), "w", encoding="utf-8").write(report)
+    print(report)
 
 
 if __name__ == "__main__":

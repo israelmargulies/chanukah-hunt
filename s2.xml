@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Response>
 <Play>https://israelmargulies.github.io/chanukah-hunt/audio/sfx_correct.mp3</Play>
-<Play>https://israelmargulies.github.io/chanukah-hunt/audio/s2_story.mp3</Play>
 <Redirect method="GET">https://israelmargulies.github.io/chanukah-hunt/s2-w1.xml</Redirect>
 </Response>

@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Response>
 <Play>https://israelmargulies.github.io/chanukah-hunt/audio/sfx_drumroll.mp3</Play>
-<Play>https://israelmargulies.github.io/chanukah-hunt/audio/victory_music_voice.mp3</Play>
 <Play>https://israelmargulies.github.io/chanukah-hunt/audio/sfx_fanfare.mp3</Play>
 <Hangup/>
 </Response>

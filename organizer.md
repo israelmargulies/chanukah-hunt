@@ -43,6 +43,11 @@ Stage 1: `47`  Stage 2: `25`  Stage 3: `83`  Stage 4: `916`  Stage 5: `372`  Sta
 Everything lives in `tools/content.py`. Edit it on GitHub and save: the "Generate Yiddish audio" workflow re-records
 the narration and rebuilds the call files automatically (about 5–10 minutes). Re-print the cards afterwards.
 
-## Your own voice (recommended for the most natural Yiddish)
-The narration is made by a computer voice. For a warmer, Chassidish-sounding game, record yourself reading
-**RECORDING-SCRIPT.md** and upload each recording as an MP3 with the same name into the `audio/` folder.
+## Record the narration (needed once, about 20 minutes)
+There is no reliable Yiddish computer voice, so the story is told in a real voice: yours (or a grandparent's or a
+friend's). Open **RECORDING-SCRIPT.md** and record each line with your phone's voice recorder. Name each file
+exactly as shown (e.g. `s1_story.m4a`). Any format works (m4a, mp3, wav, ogg).
+Then on GitHub open the **recordings** folder, choose **Add file → Upload files**, drop the files and commit.
+The workflow trims silence, evens out the volume, puts music under the story lines and the victory, and publishes
+everything in about 2 minutes. You can upload a few lines at a time. Lines that aren't recorded yet are skipped,
+so the game still runs with music and dings.

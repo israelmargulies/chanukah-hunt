@@ -27,7 +27,13 @@ U = lambda name: f"{BASE_URL}/{name}.xml"
 INVALID = A("sfx_invalid")
 
 
+VOICE_FALLBACK = os.environ.get("REQUIRE_ALL_AUDIO") != "1"
+
+
 def play(name, loop=1):
+    # Until a narration line has been recorded, leave it out so the call still works
+    if VOICE_FALLBACK and not os.path.exists(os.path.join(ROOT, "audio", name + ".mp3")):
+        return ""
     return f'<Play loop="{loop}">{A(name)}</Play>' if loop != 1 else f"<Play>{A(name)}</Play>"
 
 
@@ -43,7 +49,7 @@ def redirect(name):
 
 
 def doc(*els):
-    return '<?xml version="1.0" encoding="UTF-8"?>\n<Response>\n' + "\n".join(els) + "\n</Response>\n"
+    return '<?xml version="1.0" encoding="UTF-8"?>\n<Response>\n' + "\n".join(e for e in els if e) + "\n</Response>\n"
 
 
 def build():
