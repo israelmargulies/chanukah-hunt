@@ -1,0 +1,2 @@
+recorded: 0/39
+missing: intro, resume_offer, resume_intro, resume_none, remind, wrong_code, giveup, victory, resume_2, resume_3, resume_4, resume_5, resume_6, resume_7, resume_8, s1_story, s1_hint1, s1_hint2, s2_story, s2_hint1, s2_hint2, s3_story, s3_hint1, s3_hint2, s4_story, s4_hint1, s4_hint2, s5_story, s5_hint1, s5_hint2, s6_story, s6_hint1, s6_hint2, s7_story, s7_hint1, s7_hint2, s8_story, s8_hint1, s8_hint2
