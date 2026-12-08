@@ -20,7 +20,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 from content import STAGES, NUMBER_WORDS, BASE_URL
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-WAIT_LOOPS = 10         # ~10 x (30s music + 3s + hint) ≈ 6-7 minutes per stage
+WAIT_LOOPS = 18         # ~18 x (30s music + 3s + hint) ≈ 12 minutes per stage (two hiding places per stage)
 TIMEOUT = 3             # seconds of silence after the prompt ends (kept short: silence sounds like a dead line)
 A = lambda name: f"{BASE_URL}/audio/{name}.mp3"
 U = lambda name: f"{BASE_URL}/{name}.xml"
@@ -94,7 +94,8 @@ def build():
             getdigits(code[0], first_action, [play("sfx_ding"), play("wait_music")]),
             redirect(f"s{i}-w2"),
         )
-    files["win"] = doc(play("sfx_drumroll"), play("victory_music_voice"), play("sfx_fanfare"), "<Hangup/>")
+    files["win"] = doc(play("sfx_drumroll"), play("victory_music_voice"), play("sfx_fanfare"),
+                       play("dance_intro"), play("song_oy_chanukah"), "<Hangup/>")
     return files
 
 

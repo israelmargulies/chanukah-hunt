@@ -25,7 +25,7 @@ jobs:
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
           pip install --quiet numpy scipy
       - name: Generate music, sound effects and mix the Yiddish recordings
-        run: python tools/make_audio.py --sfx --voice
+        run: python tools/make_audio.py --sfx --voice && python tools/make_song.py
       - name: Verify game flow and that every referenced file exists
         run: python tools/build_xml.py && python tools/build_docs.py && python tools/simulate.py
       - name: Commit audio
