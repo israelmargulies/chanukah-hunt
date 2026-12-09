@@ -5,7 +5,7 @@ from content import LINES
 
 EN = {
     'greeting': 'Shulem aleichem, children!',
-    'intro': 'The Greeks made all the oil in the Beis Hamikdash impure. But one little jug of pure oil is hidden. You will find it!',
+    'intro': 'The Yevunim made all the oil in the Beis Hamikdash impure. But one little jug of pure oil is hidden. You will find it!',
     'howto': "Here's how to play! I give you a riddle. The answer is a place in your house. There you'll find a page, and it leads you to a second page. Both pages together give you the code. Come back and press it after the ding. Don't hang up!",
     'go_search': 'Go search! Solve both pages, and come back with the code!',
     'go_search_final': 'Find the jug! Answer the three questions together, and come back with the code!',
@@ -25,7 +25,7 @@ EN = {
     's3_story': 'So strong! Riddle: I have four legs, but never walk. Every Shabbos, the challahs sit on me. What am I? Look underneath!',
     's3_hint1': 'Not yet? Where does the family eat on Shabbos?',
     's3_hint2': 'Bigger hint: crawl under the dining table, and look up!',
-    's4_story': "Shh, quiet! The Greeks are outside. Riddle: through me you see outside, but the wind can't come in. What am I? From now on, the code has three numbers.",
+    's4_story': "Shh, quiet! The Yevunim are outside. Riddle: through me you see outside, but the wind can't come in. What am I? From now on, the code has three numbers.",
     's4_hint1': 'Not yet? Where does light come in from outside?',
     's4_hint2': 'Bigger hint: check the big window, and behind the curtain.',
     's5_story': 'Boruch Hashem! Riddle: you eat soup with me. I live in a drawer with the forks and knives. What am I?',
@@ -34,7 +34,7 @@ EN = {
     's6_story': 'Remember: never touch fire! Riddle: every Friday night, Mommy lights candles on me. What am I?',
     's6_hint1': 'Not yet? Where does Mommy light Shabbos candles?',
     's6_hint2': 'Bigger hint: look next to the Shabbos candlesticks. Never touch fire!',
-    's7_story': 'The Greeks are coming back, hide! Riddle: you sit on me nice and soft, and under my cushions hides a secret. What am I?',
+    's7_story': 'The Yevunim are coming back, hide! Riddle: you sit on me nice and soft, and under my cushions hides a secret. What am I?',
     's7_hint1': 'Not yet? Where do you sit nice and soft?',
     's7_hint2': 'Bigger hint: lift the sofa cushions!',
     's8_story': "The last stage! Next to the jug is the last page, for everyone together. Riddle: I'm full of yummy things, and you open me when you're hungry, but I'm not the fridge. What am I?",

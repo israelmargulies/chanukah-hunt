@@ -29,7 +29,8 @@ IPA_FIXES = {"קויען גאדל": "kˈɔjhən ɡˈudl",        # Koyhen Gudel 
              "שלום עליכם": "ʃˈuləm alˈɛjxəm",      # Shulem Aleichem
              "הויז": "hˈɔjz",                       # hoyz
              "נומערן": "nˈumərn", "נומער": "nˈumər",  # nummer (like "number")
-             "מזל טוב": "mˈazl tˈɔv"}                 # mazel tov
+             "מזל טוב": "mˈazl tˈɔv",                 # mazel tov
+             "יוונים": "jəvˈunim"}                     # yevunim
 
 
 def patch_g2p(bundle):
@@ -45,7 +46,7 @@ def patch_g2p(bundle):
         for src_ipa, ipa in pairs:
             out = out.replace(src_ipa, ipa)
         # "code": the G2P says "kad"; say "kod" (whole word only)
-        return _re.sub(r"(?<![^\s])kˈ?ad(?![^\s.,!?])", "kˈɔd", out)
+        return _re.sub(r"(?<![^\s])kˈ?ad(?![^\s.,!?])", "kˈoʊd", out)   # "code" said like the English word
     yiddish_labels.text_to_ipa = fixed
     return orig, pairs
 
