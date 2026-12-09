@@ -19,7 +19,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 from content import STAGES, NUMBER_WORDS, BASE_URL
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-WAIT_LOOPS = 14         # ~14 x (hint, slow music, 2s) ≈ 13 minutes per stage
+WAIT_LOOPS = 13         # ~13 rounds (riddle repeat, hints, slow music) ≈ 13 minutes per stage
 TIMEOUT = 2             # seconds of silence after the prompt ends (kept short: silence sounds like a dead line)
 A = lambda name: f"{BASE_URL}/audio/{name}.mp3"
 U = lambda name: f"{BASE_URL}/{name}.xml"
@@ -76,8 +76,10 @@ def build():
         )
         for k in range(1, WAIT_LOOPS + 1):
             inner = ([play("remind")] if k > 1 else []) + [play("hunt_music")]
-            hint = "hint_page2" if (k % 3 == 0 and i < n) else (f"s{i}_hint1" if k % 2 else f"s{i}_hint2")
-            fallback = ([play(hint), redirect(f"s{i}-w{k + 1}")]
+            # round 1: repeat the riddle; then hint 1, the second-page hint, hint 2, and around again
+            cycle = [[play("riddle_again"), play(f"s{i}_story")], [play(f"s{i}_hint1")],
+                     [play("hint_page2") if i < n else play(f"s{i}_hint1")], [play(f"s{i}_hint2")]]
+            fallback = (cycle[(k - 1) % 4] + [redirect(f"s{i}-w{k + 1}")]
                         if k < WAIT_LOOPS else [play("giveup"), "<Hangup/>"])
             files[f"s{i}-w{k}"] = doc(getdigits(code[0], first_action, inner), *fallback)
         for j in range(2, len(code) + 1):
