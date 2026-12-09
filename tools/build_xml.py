@@ -19,7 +19,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 from content import STAGES, NUMBER_WORDS, BASE_URL
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-WAIT_LOOPS = 11         # ~11 x (Yiddish+English hint, music, 2s) ≈ 13 minutes per stage
+WAIT_LOOPS = 14         # ~14 x (hint, slow music, 2s) ≈ 13 minutes per stage
 TIMEOUT = 2             # seconds of silence after the prompt ends (kept short: silence sounds like a dead line)
 A = lambda name: f"{BASE_URL}/audio/{name}.mp3"
 U = lambda name: f"{BASE_URL}/{name}.xml"

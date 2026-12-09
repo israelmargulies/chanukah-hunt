@@ -229,7 +229,7 @@ def voice():
         if en:   # English follows the Yiddish, for listeners who don't follow every Yiddish word
             e = load_recording(en)
             e = e / (np.max(np.abs(e)) or 1)
-            v = np.concatenate([v, np.zeros(int(0.8 * SR)), e])
+            v = np.concatenate([v, np.zeros(int(0.5 * SR)), e])
         if name.endswith("_story") or name == "intro":
             v = np.concatenate([np.zeros(int(1.0 * SR)), v, np.zeros(int(1.0 * SR))])
             v = v + fit(story_bed(len(v) / SR), len(v)) * 0.5
