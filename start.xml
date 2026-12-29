@@ -1,8 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Response>
-<Play>https://israelmargulies.github.io/chanukah-hunt/audio/sfx_opening.mp3</Play>
-<Play>https://israelmargulies.github.io/chanukah-hunt/audio/greeting.mp3</Play>
-<Play>https://israelmargulies.github.io/chanukah-hunt/audio/intro.mp3</Play>
-<Play>https://israelmargulies.github.io/chanukah-hunt/audio/howto.mp3</Play>
-<Redirect method="GET">https://israelmargulies.github.io/chanukah-hunt/s1.xml</Redirect>
+<Speak>Hello! There is no game right now. A new game is coming soon. Goodbye!</Speak>
+<Hangup/>
 </Response>
