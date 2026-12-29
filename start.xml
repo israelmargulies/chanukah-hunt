@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Response>
-<Speak>Hello! There is no game right now. A new game is coming soon. Goodbye!</Speak>
-<Hangup/>
+<Redirect method="POST">https://portal.highpointgps.com/api/plivo/quiz/voice</Redirect>
 </Response>
